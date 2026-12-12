@@ -1,286 +1,789 @@
+
 :root {
-  --bg-color: #121212;
-  --panel-bg: rgba(15, 35, 60, 0.5);
-  --border-color: #4da6ff;
-  --glow-color: rgba(77, 166, 255, 0.2);
-  --text-color: #4da6ff;
-  --font-body: 'Rajdhani', sans-serif; /* Ispravljeno sa Comic Sans */
+  --bg: #080d1c;
+  --panel: rgba(15, 28, 55, 0.85);
+  --accent: #4da6ff;
+  --glow: rgba(77, 166, 255, 0.35);
+  --text: #dceaff;
+  --muted: #8295b8;
+  --font-main: 'Rajdhani', sans-serif;
+  --font-title: 'Orbitron', sans-serif;
 }
 
-/* Ispravljeno sa - na * */
-* { 
-  box-sizing: border-box; 
-  margin: 0; 
-  padding: 0; 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  font-family: var(--font-body);
   min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  padding: 30px 18px;
   overflow-x: hidden;
-  position: relative;
-  transition: background-color .4s ease;
-  padding: 20px;
+  transition: background .5s ease;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
 }
 
 .star {
   position: absolute;
-  background-color: #fff;
+  width: 3px;
+  height: 3px;
+  background: white;
   border-radius: 50%;
-  transition: opacity .4s ease;
-  z-index: 0;
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: .2; }
+  50% { opacity: 1; }
 }
 
 .container {
+  width: 100%;
+  max-width: 850px;
   position: relative;
   z-index: 1;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 15px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  font-size: 38px;
+  filter: drop-shadow(0 0 12px var(--accent));
+}
+
+.logo h1 {
+  font-family: var(--font-title);
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.logo p {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.header-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.control-btn {
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 10px;
+  transition: .3s;
+}
+
+.control-btn:hover {
+  background: var(--accent);
+  color: #000;
+  box-shadow: 0 0 15px var(--glow);
+}
+
+.planet-section {
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 0 25px var(--glow);
+  transition: .4s;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-title);
+  font-size: 11px;
+  margin-bottom: 23px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.live-label {
+  margin-left: auto;
+  color: #4ade80;
+  font-size: 9px;
+}
+
+.planet-list {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+}
+
+.planet-button {
+  border: none;
+  background: transparent;
+  color: var(--text);
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  max-width: 750px;
-}
-
-/* Pozicija i stil dugmeta */
-.lang-btn {
-  position: absolute;
-  top: -65px;
-  right: 0;
-  background: var(--panel-bg);
-  border: 2px solid var(--border-color);
-  color: var(--text-color);
-  font-family: Orbitron, sans-serif;
-  font-weight: 700;
-  padding: 8px 16px;
-  border-radius: 12px;
+  gap: 12px;
   cursor: pointer;
-  box-shadow: 0 0 10px var(--glow-color);
-  transition: all .3s ease;
-  z-index: 10;
-  display: block;
+  font-family: var(--font-title);
+  font-size: 9px;
+  transition: .3s;
+  min-width: 0;
 }
 
-.lang-btn:hover {
-  background: var(--text-color);
-  color: #000;
+.planet-button:hover {
+  transform: translateY(-5px);
+  color: white;
 }
 
-.top-bar {
-  width: 100%;
-  height: 90px;
-  border: 2px solid var(--border-color);
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding: 0 20px;
-  background-color: var(--panel-bg);
-  margin-bottom: 25px;
-  box-shadow: inset 0 0 15px var(--glow-color);
-  transition: all .4s ease;
+.planet-button.selected {
+  color: var(--accent);
+}
+
+.planet-button.selected .planet {
+  box-shadow: 0 0 20px var(--accent);
+  transform: scale(1.15);
 }
 
 .planet {
-  width: 44px;
-  height: 44px;
+  width: 43px;
+  height: 43px;
   border-radius: 50%;
-  cursor: pointer;
-  transition: transform .2s, filter .2s, box-shadow .3s;
   position: relative;
+  display: block;
+  animation: rotatePlanet 12s linear infinite;
 }
 
-.planet:hover { 
-  transform: scale(1.15); 
-  filter: brightness(1.2); 
+@keyframes rotatePlanet {
+  from { filter: brightness(.85); }
+  50% { filter: brightness(1.3); }
+  to { filter: brightness(.85); }
 }
 
-.planet.selected { 
-  box-shadow: 0 0 14px #fff; 
-  filter: brightness(1.3); 
+.mercury {
+  background: radial-gradient(circle at 35% 30%, #c4c4c4, #555 75%);
 }
 
-.p1 { background-color: #6e6e6e; }
-.p2 { background-color: #8b5a2b; }
-.p3 { background-color: #2b6cb0; }
-.p4 { background-color: #f6ad55; }
-.p5 { background-color: sienna; }
-.p6 { background-color: #3d3024; overflow: visible; }
-.p6::after {
-  content: '';
+.venus {
+  background: radial-gradient(circle at 30% 30%, #ffe0a3, #a75b20 75%);
+}
+
+.earth {
+  background: radial-gradient(circle at 35% 30%, #7dd3fc, #155eab 65%, #06244a);
+}
+
+.mars {
+  background: radial-gradient(circle at 30% 30%, #ffb17c, #b54122 75%);
+}
+
+.jupiter {
+  background: repeating-linear-gradient(
+    0deg,
+    #d8a77c 0 6px,
+    #7d4c30 7px 11px,
+    #e6c49c 12px 17px
+  );
+}
+
+.saturn {
+  background: radial-gradient(circle at 30% 30%, #f3d29c, #92744b 80%);
+}
+
+.saturn::after {
+  content: "";
   position: absolute;
-  top: 50%;
-  left: -16px;
-  right: -16px;
-  height: 6px;
-  border: 2px solid #cbd5e0;
+  width: 68px;
+  height: 17px;
+  border: 3px solid #d9c29c;
   border-radius: 50%;
-  transform: translateY(-50%) rotate(-15deg);
+  top: 13px;
+  left: -13px;
+  transform: rotate(-20deg);
 }
 
-.p7 { background-color: #285e61; }
-.p8 { background-color: #bee3f8; }
+.uranus {
+  background: radial-gradient(circle at 30% 30%, #b6ffff, #268d9b);
+}
 
-.main-box {
-  width: 100%;
-  min-height: 440px;
-  border: 2px solid var(--border-color);
+.neptune {
+  background: radial-gradient(circle at 30% 30%, #9bbcff, #172fba 75%);
+}
+
+.main-panel {
+  min-height: 460px;
+  padding: 35px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
   border-radius: 20px;
-  background-color: var(--panel-bg);
-  box-shadow: inset 0 0 20px var(--glow-color);
+  box-shadow: 0 0 35px var(--glow),
+              inset 0 0 25px var(--glow);
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 30px;
-  transition: all .4s ease;
-  position: relative;
+  transition: .5s;
 }
 
-@keyframes pulse {
-  0% { opacity: .4; }
-  50% { opacity: 1; }
-  100% { opacity: .4; }
-}
-
-.izvestaj-default {
-  font-size: 20px;
-  line-height: 1.6;
+.welcome-view {
   text-align: center;
-  flex-direction: column;
-  letter-spacing: 1px;
-  font-weight: 700;
-  text-shadow: 0 0 8px var(--glow-color);
   width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: all .3s ease;
 }
 
-.weather-content {
-  width: 100%;
-  height: 100%;
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.weather-content.active { 
-  display: flex; 
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(255,255,255,.1);
-  padding-bottom: 10px;
-}
-
-.card-header h2 {
-  font-family: Orbitron, sans-serif;
-  font-size: 1.2rem;
-  color: var(--text-color);
-}
-
-.badge {
-  background: rgba(255,255,255,.1);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  padding: 4px 10px;
-  border-radius: 15px;
-  font-family: Orbitron, sans-serif;
-  font-weight: 700;
-  font-size: .85rem;
-}
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin: 15px 0;
-}
-
-.stat-item {
-  background: rgba(0,0,0,.3);
-  padding: 12px;
-  border-radius: 8px;
-  border-left: 3px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-item .label { 
-  font-size: .85rem; 
-  opacity: .8; 
-  font-family: Rajdhani, sans-serif; 
-}
-
-.stat-item .value { 
-  font-size: 1.1rem; 
-  font-weight: 700; 
-  margin-top: 2px; 
-  font-family: Rajdhani, sans-serif; 
-}
-
-.report-box {
-  background: rgba(0,0,0,.4);
-  padding: 15px;
-  border-radius: 8px;
-  border: 1px dashed var(--border-color);
+.alien-animation {
+  font-size: 65px;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px var(--accent));
   margin-bottom: 15px;
 }
 
-.report-box h3 { 
-  font-size: 1rem; 
-  margin-bottom: 5px; 
-  font-family: Orbitron, sans-serif; 
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
 }
 
-.report-box p { 
-  font-size: 1rem; 
-  line-height: 1.4; 
-  font-family: Rajdhani, sans-serif; 
+.welcome-tag {
+  color: var(--accent);
+  font-family: var(--font-title);
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+}
+
+.welcome-view h2 {
+  font-family: var(--font-title);
+  font-size: clamp(20px, 4vw, 30px);
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.welcome-view h2 span {
+  color: var(--accent);
+  text-shadow: 0 0 15px var(--glow);
+}
+
+.welcome-view p {
+  font-size: 17px;
+  color: #b7c9e8;
+  max-width: 520px;
+  margin: auto;
+}
+
+.scan-animation {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 30px 0;
+}
+
+.scan-animation span {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: scan 1s infinite alternate;
+}
+
+.scan-animation span:nth-child(2) {
+  animation-delay: .3s;
+}
+
+.scan-animation span:nth-child(3) {
+  animation-delay: .6s;
+}
+
+@keyframes scan {
+  to { opacity: .2; transform: scale(.5); }
+}
+
+.welcome-footer {
+  font-family: var(--font-title);
+  font-size: 10px !important;
+  color: var(--accent) !important;
+  letter-spacing: 2px;
+}
+
+.weather-view {
+  width: 100%;
+}
+
+.weather-view[hidden] {
+  display: none;
+}
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--accent);
+}
+
+.planet-category {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.weather-header h2 {
+  font-family: var(--font-title);
+  font-size: clamp(17px, 3vw, 25px);
+  margin-top: 8px;
+}
+
+.temperature {
+  font-family: var(--font-title);
+  font-size: clamp(17px, 3vw, 25px);
+  color: var(--accent);
+  text-align: right;
+}
+
+.weather-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+  margin: 22px 0;
+}
+
+.stat-card {
+  background: rgba(0, 0, 0, .28);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stat-icon {
+  font-size: 21px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.stat-card strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.report-box {
+  background: rgba(0, 0, 0, .3);
+  border: 1px dashed var(--accent);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.report-header h3 {
+  font-family: var(--font-title);
+  font-size: 13px;
+}
+
+.live-badge {
+  background: #dc2626;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 9px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .45; }
+}
+
+.report-box p {
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 55px;
+}
+
+.report-refresh {
+  margin-top: 17px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--text);
+  border-radius: 7px;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: .3s;
+  font-weight: 700;
+}
+
+.report-refresh:hover {
+  background: var(--accent);
+  color: #000;
 }
 
 .audio-controls {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
-.btn-audio {
-  font-family: Orbitron, sans-serif;
-  font-weight: 700;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: all .3s ease;
-  width: 100%;
+.action-button {
+  flex: 1;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
   background: transparent;
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  padding: 10px;
-  font-size: 0.9rem;
-  box-shadow: 0 0 10px var(--glow-color);
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 10px;
+  cursor: pointer;
+  transition: .3s;
 }
 
-.btn-audio:hover { 
-  background: var(--text-color); 
-  color: #000; 
+.action-button:hover {
+  background: var(--accent);
+  color: #000;
 }
 
-.btn-stop { 
-  border-color: #fc8181; 
-  color: #fc8181; 
-  box-shadow: 0 0 10px rgba(252, 129, 129, 0.3); 
+.stop-button {
+  border-color: #fc8181;
+  color: #fc8181;
 }
 
-.btn-stop:hover { 
-  background: #fc8181; 
-  color: #000; 
+.stop-button:hover {
+  background: #fc8181;
+  color: #000;
 }
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  font-family: var(--font-title);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  line-height: 2;
+}
+
+.footer span {
+  color: #4ade80;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 20px 12px;
+    align-items: flex-start;
+  }
+
+  .top-header {
+    flex-wrap: wrap;
+  }
+
+  .logo h1 {
+    font-size: 15px;
+  }
+
+  .logo p {
+    font-size: 8px;
+  }
+
+.header-controls {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.control-btn {
+  flex: 0 0 auto;
+}
+
+  .planet-section {
+    padding: 15px 10px;
+  }
+
+  .planet-list {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 20px;
+  }
+
+  .planet {
+    width: 39px;
+    height: 39px;
+  }
+
+  .main-panel {
+    padding: 23px 15px;
+    min-height: 450px;
+  }
+
+  .weather-stats {
+    gap: 9px;
+  }
+
+  .stat-card {
+    padding: 11px;
+  }
+
+  .stat-card strong {
+    font-size: 14px;
+  }
+
+  .audio-controls {
+    flex-direction: column;
+  }
+
+  .action-button {
+    min-height: 43px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* =====================================
+   OPTIMIZED PLANET ATMOSPHERES
+===================================== */
+
+body {
+  background-color: #080d1c;
+  transition: background-color .5s ease;
+}
+
+/* Zajednički sloj atmosfere */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s ease;
+  background-size: 100% 100%;
+}
+
+/* MERKUR */
+body.bg-merkur {
+  background-color: #302d2b;
+}
+
+body.bg-merkur::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 30%, #aaa39b 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, #635e5a 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 50%, #393735, transparent 70%),
+    linear-gradient(130deg, #171719, #625b55, #171719);
+}
+
+/* VENERA */
+body.bg-venera {
+  background-color: #8a3c16;
+}
+
+body.bg-venera::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 20%, #ffcf83 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 35%, #e58a37 0%, transparent 50%),
+    radial-gradient(ellipse at 40% 80%, #a74b20 0%, transparent 45%),
+    linear-gradient(135deg, #57200e, #d27a32, #63230e);
+}
+
+/* ZEMLJA */
+body.bg-zemlja {
+  background-color: #06305c;
+}
+
+body.bg-zemlja::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 25%, #bdeaff 0%, transparent 35%),
+    radial-gradient(ellipse at 75% 30%, #398ed0 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 80%, #d6f4ff 0%, transparent 30%),
+    linear-gradient(135deg, #03112f, #07518d, #020b20);
+}
+
+/* MARS */
+body.bg-mars {
+  background-color: #772c19;
+}
+
+body.bg-mars::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 30%, #ffb17c 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 25%, #bd5934 0%, transparent 45%),
+    radial-gradient(ellipse at 45% 80%, #8e321d 0%, transparent 45%),
+    linear-gradient(135deg, #35130d, #a64828, #29100b);
+}
+
+/* JUPITER */
+
+/* =====================================
+   JUPITER - MEKANA GASOVITA ATMOSFERA
+===================================== */
+
+body.bg-jupiter {
+  background-color: #78513b;
+}
+
+body.bg-jupiter::before {
+  opacity: 1;
+  background:
+    radial-gradient(
+      ellipse at 20% 25%,
+      rgba(255, 220, 180, .85) 0%,
+      rgba(210, 155, 110, .35) 30%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 75% 20%,
+      rgba(165, 100, 65, .8) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 45% 55%,
+      rgba(235, 190, 145, .8) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(125, 75, 48, .8) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 15% 85%,
+      rgba(230, 175, 125, .65) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 55% 15%,
+      rgba(190, 125, 85, .5) 0%,
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #493020,
+      #b88765,
+      #67432e,
+      #382318
+    );
+}
+
+
+/* SATURN */
+body.bg-saturn {
+  background-color: #8d7148;
+}
+
+body.bg-saturn::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 20%, #f6dfaa 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, #c29b60 0%, transparent 45%),
+    radial-gradient(ellipse at 45% 45%, #80613b 0%, transparent 65%),
+    linear-gradient(135deg, #3c2b18, #c7a36c, #46321b);
+}
+
+/* URAN */
+body.bg-uran {
+  background-color: #176d7a;
+}
+
+body.bg-uran::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 20%, #c4ffff 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, #54d0d4 0%, transparent 45%),
+    radial-gradient(ellipse at 40% 50%, #237d91 0%, transparent 65%),
+    linear-gradient(135deg, #092d3a, #4bb6c0, #09202d);
+}
+
+/* NEPTUN */
+body.bg-neptun {
+  background-color: #153b9a;
+}
+
+body.bg-neptun::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 20% 20%, #9bc5ff 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, #315fdb 0%, transparent 45%),
+    radial-gradient(ellipse at 45% 40%, #193b9d 0%, transparent 65%),
+    linear-gradient(135deg, #050d32, #254db5, #050b25);
+}
+
+/* MOBILNI UREĐAJI */
+@media (max-width: 650px) {
+  body::before {
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+/* ISKLJUČI ANIMACIJE ZA REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body::before {
+    transition: none !important;
+  }
+}
+

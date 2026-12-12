@@ -1,448 +1,793 @@
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Kreiranje zvezda u pozadini
-  for (let t = 0; t < 60; t++) {
-    let tElem = document.createElement("div");
-    tElem.className = "star";
-    tElem.style.width = 3 * Math.random() + "px";
-    tElem.style.height = tElem.style.width;
-    tElem.style.top = Math.random() * window.innerHeight + "px";
-    tElem.style.left = Math.random() * window.innerWidth + "px";
-    tElem.style.opacity = Math.random();
-    document.body.appendChild(tElem);
+
+  // =====================================
+  // HTML ELEMENTI
+  // =====================================
+
+  const $ = id => document.getElementById(id);
+
+  const elements = {
+    planetList: $("planetList"),
+    welcomeView: $("welcomeView"),
+    weatherView: $("weatherView"),
+
+    planetName: $("planetName"),
+    temperature: $("temperature"),
+    atmosphere: $("atmosphere"),
+    wind: $("wind"),
+    planetType: $("planetType"),
+    danger: $("danger"),
+    reportText: $("reportText"),
+
+    langToggle: $("langToggle"),
+    refreshButton: $("refreshButton"),
+    speakButton: $("speakButton"),
+    stopButton: $("stopButton"),
+
+    stars: $("stars")
+  };
+
+  for (const [key, element] of Object.entries(elements)) {
+    if (!element) {
+      console.error("Nedostaje HTML element:", key);
+      return;
+    }
   }
 
-  let currentReportText = "";
-  let planetAudio = new Audio();
-  planetAudio.volume = 0.25; 
+  // =====================================
+  // STANJE APLIKACIJE
+  // =====================================
 
-  let currentLang = "sr"; 
-  let activePlanetKey = null; 
+  let currentLang = "sr";
+  let activePlanet = null;
+  let currentReport = "";
+  let lastReportIndex = -1;
 
-  // Specifične lude vesti prilagođene svakoj planeti ponaosob
-  const temePlaneta = {
+  // =====================================
+  // AUDIO SISTEM
+  // =====================================
+
+  const planetAudio = new Audio();
+
+  planetAudio.volume = 0.25;
+  planetAudio.loop = true;
+  planetAudio.preload = "auto";
+
+  let currentAudioPlanet = null;
+
+  // =====================================
+  // PODACI O PLANETAMA
+  // =====================================
+
+  const planets = {
+
     merkur: {
-      audioFile: "jingle/mercury.mp3", 
-      bgColor: "#808080", 
-      panelBg: "rgba(100, 100, 100, 0.85)", 
-      borderColor: "#cccccc", 
-      glowColor: "rgba(200, 200, 200, 0.4)", 
-      textColor: "#e0e0e0", 
+      color: "#b5b5b5",
+      panel: "rgba(70,70,70,.85)",
+      glow: "rgba(200,200,200,.4)",
+      audio: "jingle/mercury.mp3",
+
       data: {
         sr: {
-          name: "MERKUR (Ekstremni Vreli Blizanac)", 
-          temp: "+430 °C / -180 °C", 
-          atmosphere: "Egzosfera (Ksenon, Helijum)", 
-          wind: "Solarni vetar direktno",
+          name: "MERKUR",
+          temp: "+430 °C / -180 °C",
+          atmosphere: "Egzosfera",
+          wind: "Solarni vetar",
+          type: "Terestrička",
+          danger: "EKSTREMNA",
           reports: [
-            "Pažnja! Na sunčanoj strani Merkura temperatura topi čelik, dok na noćnoj strani možete da se smrznete u sekundi. Ponesite i jaknu i solarni štit!",
-            "Danas sunčev vetar duva direktno u leđa svim šetačima. Preporučujemo da se sklonite u krater pre nego što vam se đonovi na skafanderu istope.",
-            "Solarna pećnica radi na maksimumu! Idealna prilika da skuvate ručak držeći tiganj na prozoru broda."
+            "Pažnja! Na sunčanoj strani Merkura temperature su ekstremno visoke, dok je noćna strana ledena. Ponesite i jaknu i solarni štit!",
+            "Solarna pećnica radi na maksimumu! Idealna prilika da spremite ručak na prozoru svemirskog broda.",
+            "Danas je idealan dan za sunčanje. Samo nemojte zaboraviti da temperatura može da uništi vaš skafander!"
           ]
         },
+
         en: {
-          name: "MERCURY (Extreme Hot Twin)", 
-          temp: "+430 °C / -180 °C", 
-          atmosphere: "Exosphere (Xenon, Helium)", 
-          wind: "Direct solar wind",
+          name: "MERCURY",
+          temp: "+430 °C / -180 °C",
+          atmosphere: "Exosphere",
+          wind: "Solar wind",
+          type: "Terrestrial",
+          danger: "EXTREME",
           reports: [
-            "Attention! On Mercury's sunlit side, temperatures melt steel, while on the night side you can freeze in a second. Bring both a jacket and a solar shield!",
-            "Today the solar wind is blowing straight at all pedestrians. Take cover in a crater before your spacesuit boots melt.",
-            "The solar oven is running at maximum! Perfect opportunity to cook lunch by holding a pan out the spaceship window."
+            "Attention! Mercury's dayside is extremely hot, while the nightside is freezing. Bring both a jacket and a solar shield!",
+            "The solar oven is running at maximum! Perfect for cooking lunch outside your spaceship.",
+            "Today is perfect for sunbathing. Just remember that the heat could destroy your spacesuit!"
           ]
         }
       }
     },
+
     venera: {
-      audioFile: "jingle/venus.mp3", 
-      bgColor: "#2d1508", 
-      panelBg: "rgba(70, 30, 10, 0.85)", 
-      borderColor: "#f6ad55", 
-      glowColor: "rgba(246, 173, 85, 0.5)", 
-      textColor: "#f6ad55", 
+      color: "#f6ad55",
+      panel: "rgba(70,30,10,.88)",
+      glow: "rgba(246,173,85,.5)",
+      audio: "jingle/venus.mp3",
+
       data: {
         sr: {
-          name: "VENERA (Pakleni Resort)", 
-          temp: "+460 °C", 
-          atmosphere: "Sumporna kiselina, 92 bar", 
-          wind: "360 km/h",
+          name: "VENERA",
+          temp: "+460 °C",
+          atmosphere: "CO₂, sumporna kiselina",
+          wind: "Do 360 km/h",
+          type: "Terestrička",
+          danger: "SMRTONOSNA",
           reports: [
-            "Danas na Veneri imamo prelepu kišu od sumporne kiseline i prijatnih 460 stepeni Celzijusa – idealno vreme za pečenje pilića na otvorenom bez rerne!",
-            "Atmospheric pritisak od 92 bara vas drži pod savršenom 'dijetalnom' kompresijom. Ako izađete bez oklopa, bićete smanjeni na veličinu priveska.",
-            "Uživajte u gustim oblacima ugljen-dioksida uz lokalni koktel od sumpora koji nagriza čašu!"
+            "Danas na Veneri imamo prelepu kišu od sumporne kiseline i prijatnih 460 stepeni. Idealno vreme za roštilj bez roštilja!",
+            "Atmosferski pritisak je oko 92 puta veći nego na Zemlji. Bez posebnog oklopa nemate nikakve šanse!",
+            "Oblaci sumporne kiseline prekrivaju nebo. Ponesite kišobran koji ne može ništa da rastvori!"
           ]
         },
+
         en: {
-          name: "VENUS (Hellish Resort)", 
-          temp: "+460 °C", 
-          atmosphere: "Sulfuric acid, 92 bar", 
-          wind: "360 km/h",
+          name: "VENUS",
+          temp: "+460 °C",
+          atmosphere: "CO₂, sulfuric acid",
+          wind: "Up to 360 km/h",
+          type: "Terrestrial",
+          danger: "DEADLY",
           reports: [
-            "Today on Venus we have beautiful sulfuric acid rain and a pleasant 460 degrees Celsius – ideal weather for roasting chickens outdoors without an oven!",
-            "The 92-bar atmospheric pressure keeps you under perfect 'dietary' compression. Step outside without armor and you'll be shrunk to keychain size.",
-            "Enjoy the dense carbon dioxide clouds along with a local sulfur cocktail that eats right through the glass!"
+            "Beautiful sulfuric acid rain and a pleasant 460 degrees today. Perfect weather for a barbecue without a barbecue!",
+            "Atmospheric pressure is about 92 times Earth's. Without special protection, you have no chance!",
+            "Sulfuric acid clouds cover the sky. Bring an umbrella that nothing can dissolve!"
           ]
         }
       }
     },
+
     zemlja: {
-      audioFile: "jingle/earth.mp3", 
-      bgColor: "#091f2c", 
-      panelBg: "rgba(15, 60, 90, 0.8)", 
-      borderColor: "#63b3ed", 
-      glowColor: "rgba(99, 179, 237, 0.5)", 
-      textColor: "#63b3ed", 
+      color: "#63b3ed",
+      panel: "rgba(15,60,90,.85)",
+      glow: "rgba(99,179,237,.5)",
+      audio: "jingle/earth.mp3",
+
       data: {
         sr: {
-          name: "ZEMLJA (Matična Kolevka)", 
-          temp: "+15 °C", 
-          atmosphere: "Azot, Kiseonik, 1 bar", 
+          name: "ZEMLJA",
+          temp: "+15 °C",
+          atmosphere: "Azot i kiseonik",
           wind: "15 km/h",
+          type: "Terestrička",
+          danger: "NISKA",
           reports: [
-            "Uslovi na površini su izuzetno dosadni. Previše kiseonika, nema vanzemaljskih najezda u ovom sektoru. Preporučuje se šetnja bez skafandera.",
-            "Upozorenje: Saobraćajna gužva na autoputu i gužva u marketima. Nema opasnosti od topljenja čelika, samo od stresa na poslu.",
-            "Danas pada obična, dosadna vodena kiša. Katastrofa za sve koji vole kiselinu i radioaktivne oluje."
+            "Uslovi na Zemlji su izuzetno dosadni. Nema vanzemaljskih najezda. Preporučuje se šetnja bez skafandera!",
+            "Upozorenje: Saobraćajna gužva na autoputu. Nema opasnosti od topljenja čelika, samo od stresa na poslu.",
+            "Danas pada obična vodena kiša. Katastrofa za sve ljubitelje radioaktivnih oluja!"
           ]
         },
+
         en: {
-          name: "EARTH (Home Cradle)", 
-          temp: "+15 °C", 
-          atmosphere: "Nitrogen, Oxygen, 1 bar", 
+          name: "EARTH",
+          temp: "+15 °C",
+          atmosphere: "Nitrogen and oxygen",
           wind: "15 km/h",
+          type: "Terrestrial",
+          danger: "LOW",
           reports: [
-            "Surface conditions are extremely boring. Too much oxygen, no alien invasions in this sector. A spacewalk without a suit is recommended.",
-            "Warning: Traffic jams on the highway and supermarket queues. No danger of melting steel, just workplace stress.",
-            "Today brings ordinary, boring water rain. A disaster for anyone who loves acid and radioactive storms."
+            "Earth's conditions are extremely boring. No alien invasions. A walk without a spacesuit is recommended!",
+            "Warning: Traffic jams on the highway. No melting steel, just workplace stress.",
+            "Ordinary water rain today. A disaster for fans of radioactive storms!"
           ]
         }
       }
     },
+
     mars: {
-      audioFile: "jingle/mars.mp3", 
-      bgColor: "#2a1005", 
-      panelBg: "rgba(80, 25, 10, 0.8)", 
-      borderColor: "#fc8181", 
-      glowColor: "rgba(252, 129, 129, 0.5)", 
-      textColor: "#fc8181", 
+      color: "#fc8181",
+      panel: "rgba(80,25,10,.85)",
+      glow: "rgba(252,129,129,.5)",
+      audio: "jingle/mars.mp3",
+
       data: {
         sr: {
-          name: "MARS (Crvena Dolina)", 
-          temp: "-60 °C", 
-          atmosphere: "Ugljen-dioksid (95%)", 
-          wind: "90 km/h",
+          name: "MARS",
+          temp: "-60 °C",
+          atmosphere: "CO₂ (95%)",
+          wind: "Do 90 km/h",
+          type: "Terestrička",
+          danger: "VISOKA",
           reports: [
-            "Pažnja građani! Crvena prašina se već zavukla svima u zube. Očekujemo masivnu peščanu oluju uz topli čaj od rđe.",
-            "Roveri Curiosity i Perseverance javljaju da gužvaju sa miševima od prašine. Ponesite četkicu za zube sa dijamantskim vlaknima.",
-            "Noćas se očekuje pad temperatura na -80 °C, savršeno vreme za zamrzavanje suza na obrazima."
+            "Crvena prašina se već zavukla svima u zube. Očekujemo masivnu peščanu oluju uz topli čaj od rđe!",
+            "Roveri javljaju da je prašina prekrila skoro sve. Ponesite četkicu za zube sa dijamantskim vlaknima!",
+            "Noćas se očekuje pad temperature na -80 °C. Savršeno vreme za zamrzavanje suza!"
           ]
         },
+
         en: {
-          name: "Mars (Red Valley)", 
-          temp: "-60 °C", 
-          atmosphere: "Carbon dioxide (95%)", 
-          wind: "90 km/h",
+          name: "MARS",
+          temp: "-60 °C",
+          atmosphere: "CO₂ (95%)",
+          wind: "Up to 90 km/h",
+          type: "Terrestrial",
+          danger: "HIGH",
           reports: [
-            "Attention citizens! Red dust has already gotten into everyone's teeth. Expect a massive dust storm along with warm rust tea.",
-            "Rovers Curiosity and Perseverance report heavy dust mouse traffic. Bring a diamond-bristled toothbrush.",
-            "Tonight temperatures are expected to drop to -80 °C, perfect weather for freezing tears on your cheeks."
+            "Red dust has gotten into everyone's teeth. Expect a massive dust storm and warm rust tea!",
+            "Rovers report that dust has covered almost everything. Bring a diamond-bristled toothbrush!",
+            "Tonight temperatures may drop to -80 °C. Perfect weather for freezing tears!"
           ]
         }
       }
     },
+
     jupiter: {
-      audioFile: "jingle/jupiter.mp3", 
-      bgColor: "#21160e", 
-      panelBg: "rgba(60, 40, 20, 0.8)", 
-      borderColor: "#d6bcfa", 
-      glowColor: "rgba(214, 188, 250, 0.5)", 
-      textColor: "#d6bcfa", 
+      color: "#d6bcfa",
+      panel: "rgba(60,40,20,.88)",
+      glow: "rgba(214,188,250,.5)",
+      audio: "jingle/jupiter.mp3",
+
       data: {
         sr: {
-          name: "JUPITER (Olujni Džin)", 
-          temp: "-110 °C", 
-          atmosphere: "Vodonik i Helijum", 
-          wind: "650 km/h",
+          name: "JUPITER",
+          temp: "-110 °C",
+          atmosphere: "Vodonik i helijum",
+          wind: "Do 650 km/h",
+          type: "Gasoviti džin",
+          danger: "EKSTREMNA",
           reports: [
-            "Velika crvena mrlja pravi žurku vekovima. Ako izađete napolje, bićete kompresovani u dijamant brže nego što možete reći gasoviti džin.",
-            "Sečivo munje iz megaburana pogađa tačno u centar vaše lokacije. Srećno sa traženjem skloništa u atmosferi bez čvrstog tla!",
-            "Pritisak u dubinama je toliko jak da se čak i vaši najtvrđi snovi pretvaraju u tečni vodonik."
+            "Velika crvena mrlja pravi žurku vekovima. Ako izađete napolje, pritisak će vas brzo podsetiti ko je gazda!",
+            "Munje iz ogromnih oluja osvetljavaju nebo. Sklonište je teško pronaći na planeti bez čvrstog tla!",
+            "Dobrodošli u najveći vremenski haos Sunčevog sistema!"
           ]
         },
+
         en: {
-          name: "JUPITER (Storm Giant)", 
-          temp: "-110 °C", 
-          atmosphere: "Hydrogen and Helium", 
-          wind: "650 km/h",
+          name: "JUPITER",
+          temp: "-110 °C",
+          atmosphere: "Hydrogen and helium",
+          wind: "Up to 650 km/h",
+          type: "Gas giant",
+          danger: "EXTREME",
           reports: [
-            "The Great Red Spot has been partying for centuries. Step outside and you'll be compressed into a diamond faster than you can say gas giant.",
-            "Lightning bolts from mega-storms are targeting your exact location. Good luck finding shelter in an atmosphere with no solid ground!",
-            "The pressure in the depths is so intense that even your hardest dreams turn into liquid hydrogen."
+            "The Great Red Spot has been partying for centuries. Step outside and the pressure will remind you who's boss!",
+            "Lightning from giant storms lights up the sky. Shelter is hard to find on a planet without solid ground!",
+            "Welcome to the biggest weather chaos in the Solar System!"
           ]
         }
       }
     },
+
     saturn: {
-      audioFile: "jingle/saturn.mp3", 
-      bgColor: "#1a1612", 
-      panelBg: "rgba(45, 38, 30, 0.85)", 
-      borderColor: "#ed8936", 
-      glowColor: "rgba(237, 137, 54, 0.5)", 
-      textColor: "#ed8936", 
+      color: "#ed8936",
+      panel: "rgba(45,38,30,.88)",
+      glow: "rgba(237,137,54,.5)",
+      audio: "jingle/saturn.mp3",
+
       data: {
         sr: {
-          name: "SATURN (Gospodar Prstenova)", 
-          temp: "-140 °C", 
-          atmosphere: "Vodonik, Metan", 
-          wind: "1.800 km/h",
+          name: "SATURN",
+          temp: "-140 °C",
+          atmosphere: "Vodonik i helijum",
+          wind: "Do 1.800 km/h",
+          type: "Gasoviti džin",
+          danger: "EKSTREMNA",
           reports: [
-            "Ledenice lete svuda oko prstenova brzinom metka. Pazite da vam ledeni asteroid ne okrzne krov svemirske letelice.",
-            "Vetar od 1.800 km/h vam frizuru stavlja u nulti položaj. Nema potrebe za gelom za kosu.",
-            "Uživajte u pogledu na spektakularne ledene prstenove dok vam se čaj u šolji ledi u čvrsti blok."
+            "Saturnovi prstenovi izgledaju spektakularno. Samo nemojte pokušavati da parkirate svemirski brod između njih!",
+            "Vetar od 1.800 km/h će vam frizuru staviti u nulti položaj!",
+            "Uživajte u ledenim prstenovima dok vam se čaj u šolji pretvara u blok leda!"
           ]
         },
+
         en: {
-          name: "SATURN (Lord of the Rings)", 
-          temp: "-140 °C", 
-          atmosphere: "Hydrogen, Methane", 
-          wind: "1,800 km/h",
+          name: "SATURN",
+          temp: "-140 °C",
+          atmosphere: "Hydrogen and helium",
+          wind: "Up to 1,800 km/h",
+          type: "Gas giant",
+          danger: "EXTREME",
           reports: [
-            "Icicles are flying all around the rings at bullet speed. Watch out that an icy asteroid doesn't graze your spacecraft roof.",
-            "Winds of 1,800 km/h will lock your hairstyle into a permanent zero position. No hair gel needed.",
-            "Enjoy the view of the spectacular icy rings while your tea freezes into a solid block."
+            "Saturn's rings look spectacular. Just don't try parking your spaceship between them!",
+            "Winds of 1,800 km/h will permanently ruin your hairstyle!",
+            "Enjoy the icy rings while your tea freezes into a block of ice!"
           ]
         }
       }
     },
+
     uran: {
-      audioFile: "jingle/uranus.mp3", 
-      bgColor: "#042024", 
-      panelBg: "rgba(10, 50, 55, 0.8)", 
-      borderColor: "#38b2ac", 
-      glowColor: "rgba(56, 178, 172, 0.5)", 
-      textColor: "#38b2ac", 
+      color: "#38b2ac",
+      panel: "rgba(10,50,55,.88)",
+      glow: "rgba(56,178,172,.5)",
+      audio: "jingle/uranus.mp3",
+
       data: {
         sr: {
-          name: "URAN (Nagnuti Ledeni Svet)", 
-          temp: "-195 °C", 
-          atmosphere: "Vodonik, Helijum, Metan", 
-          wind: "900 km/h",
+          name: "URAN",
+          temp: "-195 °C",
+          atmosphere: "Vodonik, helijum, metan",
+          wind: "Do 900 km/h",
+          type: "Ledeni džin",
+          danger: "EKSTREMNA",
           reports: [
-            "Planeta se kotrlja po svojoj orbiti kao pijan robot na bočnoj strani. Atmosfera miriše na pokvarena jaja zbog sumpor-vodonika.",
-            "Zbog ekstremnog nagiba ose, polovi uživaju u 42 godine mraka. Idealno za dugačak zimski san.",
-            "Ledena kiša od metana vam pere prozore na brodu, ali smrad pokvarenih jaja ostaje za sva vremena."
+            "Uran se rotira na boku kao pijani robot. Astronomi kažu da je ovo najneobičniji ples u Sunčevom sistemu!",
+            "Polovi mogu imati 42 godine neprekidnog dana ili noći. Savršeno za ekstremno dug zimski san!",
+            "Metan u atmosferi upotpunjuje neobičnu plavu boju planete!"
           ]
         },
+
         en: {
-          name: "URANUS (Tilted Icy World)", 
-          temp: "-195 °C", 
-          atmosphere: "Hydrogen, Helium, Methane", 
-          wind: "900 km/h",
+          name: "URANUS",
+          temp: "-195 °C",
+          atmosphere: "Hydrogen, helium, methane",
+          wind: "Up to 900 km/h",
+          type: "Ice giant",
+          danger: "EXTREME",
           reports: [
-            "The planet rolls along its orbit like a drunk robot on its side. The atmosphere smells like rotten eggs due to hydrogen sulfide.",
-            "Due to the extreme axial tilt, the poles enjoy 42 years of darkness. Ideal for a very long winter nap.",
-            "Methane ice rain is washing your spaceship windows, but the rotten egg smell is here to stay."
+            "Uranus rotates on its side like a drunk robot. Astronomers call it the strangest dance in the Solar System!",
+            "The poles can experience 42 years of continuous daylight or darkness. Perfect for a very long winter nap!",
+            "Methane in the atmosphere creates the planet's unusual blue color!"
           ]
         }
       }
     },
+
     neptun: {
-      audioFile: "jingle/neptune.mp3", 
-      bgColor: "#0d1b2a", 
-      panelBg: "rgba(20, 40, 70, 0.8)", 
-      borderColor: "#90cdf4", 
-      glowColor: "rgba(144, 205, 244, 0.5)", 
-      textColor: "#90cdf4", 
+      color: "#90cdf4",
+      panel: "rgba(20,40,70,.88)",
+      glow: "rgba(144,205,244,.5)",
+      audio: "jingle/neptune.mp3",
+
       data: {
         sr: {
-          name: "NEPTUN (Ledena Grobnica)", 
-          temp: "-214 °C", 
-          atmosphere: "Vodonik, Helijum, Metan", 
-          wind: "2.100 km/h",
+          name: "NEPTUN",
+          temp: "-214 °C",
+          atmosphere: "Vodonik, helijum, metan",
+          wind: "Do 2.100 km/h",
+          type: "Ledeni džin",
+          danger: "EKSTREMNA",
           reports: [
-            "Spakujte se u tri sloja termalnog veša! Večeras nas očekuje jedinstvena kiša od tečnih dijamanata, idealna za brzu popravku budžeta.",
-            "Najjači vetrovi u Sunčevom sistemu (preko 2.100 km/h) nose vaš brod pravo u duboku plavu tugu. Vežite se pojasom sa trostrukim kopčanjem!",
-            "Ledeni okean ispod vas šapuće tajne starih galaksija, dok vam se brada ledi u kristalni stub."
+            "Najbrži vetrovi u Sunčevom sistemu jure preko plave planete. Vežite se za sedište!",
+            "Neptun je toliko daleko od Sunca da jedna njegova godina traje oko 165 zemaljskih godina!",
+            "Danas očekujemo ledenu oluju. Ponesite tri sloja termalnog veša!"
           ]
         },
+
         en: {
-          name: "NEPTUNE (Icy Tomb)", 
-          temp: "-214 °C", 
-          atmosphere: "Hydrogen, Helium, Methane", 
-          wind: "2,100 km/h",
+          name: "NEPTUNE",
+          temp: "-214 °C",
+          atmosphere: "Hydrogen, helium, methane",
+          wind: "Up to 2,100 km/h",
+          type: "Ice giant",
+          danger: "EXTREME",
           reports: [
-            "Pack three layers of thermal underwear! Tonight we expect a unique liquid diamond rain, perfect for a quick budget fix.",
-            "The strongest winds in the Solar System (over 2,100 km/h) are carrying your ship straight into deep blue sorrow. Fasten your triple-lock seatbelt!",
-            "The icy ocean below whispers secrets of ancient galaxies while your beard freezes into a crystal pillar."
+            "The fastest winds in the Solar System race across this blue planet. Fasten your seatbelt!",
+            "Neptune is so far from the Sun that one year lasts about 165 Earth years!",
+            "An icy storm is expected today. Bring three layers of thermal underwear!"
           ]
         }
       }
     }
+
   };
 
-  const uiTexts = {
+  // =====================================
+  // PREVODI INTERFEJSA
+  // =====================================
+
+  const translations = {
     sr: {
-      dTitle: "👽 DOBRODOŠLI NA INTERGALAKTIČKI RADAR! 📡",
-      dSubtitle: "Izaberi planetu iznad da vidiš da li ti danas treba skafander, krema za sunčanje ili tvoj brod za spašavanje.",
-      dFooter: "👇 Klikni na bilo koju lopticu gore i rizikuj život 👇",
-      lblAtmosphere: "Atmosfera",
-      lblWind: "Brzina vetra",
-      lblNews: "📢 Vesti sa terena:",
-      speakBtn: "🔊 Pokreni glas voditelja",
-      stopBtn: "⏹ Zaustavi",
-      langBtnText: "🌐 EN",
-      randomBtn: "🎲 Nova luda vest"
+      heading: "IZABERI PLANETU",
+      welcomeTitle: "DOBRODOŠLI NA INTERGALAKTIČKI RADAR!",
+      welcomeText: "Izaberi planetu i proveri da li ti treba skafander, krema za sunčanje ili svemirski brod.",
+      footer: "↓ IZABERI PLANETU DA ZAPOČNEŠ MISIJU ↓",
+      atmosphere: "ATMOSFERA",
+      wind: "BRZINA VETRA",
+      type: "TIP PLANETE",
+      danger: "OPASNOST",
+      report: "📡 VESTI SA TERENA",
+      refresh: "🎲 NOVA LUDA VEST",
+      speak: "🔊 POKRENI GLAS VODITELJA",
+      stop: "⏹ ZAUSTAVI",
+      lang: "🌐 EN"
     },
+
     en: {
-      dTitle: "👽 WELCOME TO THE INTERGALACTIC RADAR! 📡",
-      dSubtitle: "Choose a planet above to see if you need a spacesuit, sunscreen, or your escape ship today.",
-      dFooter: "👇 Click any ball above and risk your life 👇",
-      lblAtmosphere: "Atmosphere",
-      lblWind: "Wind speed",
-      lblNews: "📢 Field Report:",
-      speakBtn: "🔊 Start Host Voice",
-      stopBtn: "⏹ Stop",
-      langBtnText: "🌐 SR",
-      randomBtn: "🎲 New Crazy Report"
+      heading: "CHOOSE A PLANET",
+      welcomeTitle: "WELCOME TO THE INTERGALACTIC RADAR!",
+      welcomeText: "Choose a planet and discover whether you need a spacesuit, sunscreen or a spaceship.",
+      footer: "↓ CHOOSE A PLANET TO START YOUR MISSION ↓",
+      atmosphere: "ATMOSPHERE",
+      wind: "WIND SPEED",
+      type: "PLANET TYPE",
+      danger: "DANGER",
+      report: "📡 FIELD REPORT",
+      refresh: "🎲 NEW CRAZY REPORT",
+      speak: "🔊 START HOST VOICE",
+      stop: "⏹ STOP",
+      lang: "🌐 SR"
     }
   };
 
-  // Funkcija koja uzima nasumičnu vest za *trenutnu* planetu
-  function izvuciVestZaPlanetu(planetKey, jezik) {
-    const planetObj = temePlaneta[planetKey];
-    if (!planetObj) return "Nema izveštaja.";
-    const izveštajiNiz = planetObj.data[jezik].reports;
-    const nasumicanIndeks = Math.floor(Math.random() * izveštajiNiz.length);
-    return izveštajiNiz[nasumicanIndeks];
+  // =====================================
+  // ZVEZDANO NEBO
+  // =====================================
+
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement("span");
+
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.opacity = Math.random();
+    star.style.animationDelay = Math.random() * 4 + "s";
+
+    elements.stars.appendChild(star);
   }
 
-  function resetToInitial() {
-    stopSpeech();
+  // =====================================
+  // NASUMIČNE VESTI
+  // =====================================
+
+  function getRandomReport(planet, lang) {
+    const reports = planets[planet].data[lang].reports;
+
+    let index;
+
+    do {
+      index = Math.floor(Math.random() * reports.length);
+    } while (
+      reports.length > 1 &&
+      index === lastReportIndex
+    );
+
+    lastReportIndex = index;
+
+    return reports[index];
+  }
+
+  // =====================================
+  // AUTOMATSKA MUZIKA
+  // =====================================
+
+  function stopPlanetMusic() {
     planetAudio.pause();
     planetAudio.currentTime = 0;
-    activePlanetKey = null;
-    document.body.style.backgroundColor = "#121212";
-    document.documentElement.style.setProperty("--panel-bg", "rgba(15, 35, 60, 0.5)");
-    document.documentElement.style.setProperty("--border-color", "#4da6ff");
-    document.documentElement.style.setProperty("--glow-color", "rgba(77, 166, 255, 0.2)");
-    document.documentElement.style.setProperty("--text-color", "#4da6ff");
-    document.querySelectorAll(".star").forEach(e => e.style.opacity = Math.random());
-    document.querySelectorAll(".planet").forEach(e => e.classList.remove("selected"));
-    const e = document.getElementById("default-view"), t = document.getElementById("weather-view");
-    t.classList.remove("active");
-    e.style.display = "flex";
+    currentAudioPlanet = null;
   }
 
-  window.promeniInterfejs = function(e) {
-    activePlanetKey = e;
-    stopSpeech();
-    var t = temePlaneta[e];
-    if(t) {
-      document.querySelectorAll(".planet").forEach(el => el.classList.remove("selected"));
-      document.getElementById("p-"+e).classList.add("selected");
-      document.body.style.backgroundColor = t.bgColor;
-      document.documentElement.style.setProperty("--panel-bg", t.panelBg);
-      document.documentElement.style.setProperty("--border-color", t.borderColor);
-      document.documentElement.style.setProperty("--glow-color", t.glowColor);
-      document.documentElement.style.setProperty("--text-color", t.textColor);
-      document.querySelectorAll(".star").forEach(el => el.style.opacity = "0");
-      const o = document.getElementById("default-view"), a = document.getElementById("weather-view");
-      o.style.display = "none";
-      a.classList.add("active");
-      
-      let planetData = t.data[currentLang];
-      let vest = izvuciVestZaPlanetu(e, currentLang);
+  function playPlanetMusic(planetKey) {
+    const planet = planets[planetKey];
 
-      document.getElementById("w-name").innerText = planetData.name;
-      document.getElementById("w-temp").innerText = planetData.temp;
-      document.getElementById("w-atmosphere").innerText = planetData.atmosphere;
-      document.getElementById("w-wind").innerText = planetData.wind;
-      document.getElementById("w-report").innerText = vest;
-      currentReportText = vest;
-
-      planetAudio.pause();
-      if (t.audioFile) {
-        planetAudio.src = t.audioFile;
-        planetAudio.volume = 0.25;
-        planetAudio.play().catch(error => {
-          console.log("Audio play blocked by browser:", error);
-        });
-      } else {
-        planetAudio.src = "";
-      }
+    if (!planet || !planet.audio) {
+      stopPlanetMusic();
+      return;
     }
-  };
 
-  window.osveziVesti = function() {
-    if (activePlanetKey) {
-      let novaVest = izvuciVestZaPlanetu(activePlanetKey, currentLang);
-      document.getElementById("w-report").innerText = novaVest;
-      currentReportText = novaVest;
-      stopSpeech();
+    if (
+      currentAudioPlanet === planetKey &&
+      !planetAudio.paused
+    ) {
+      return;
     }
-  };
 
-  window.toggleLanguage = function() {
-    currentLang = currentLang === "sr" ? "en" : "sr";
-    
-    let u = uiTexts[currentLang];
-    document.getElementById("d-title").innerText = u.dTitle;
-    document.getElementById("d-subtitle").innerText = u.dSubtitle;
-    document.getElementById("d-footer").innerText = u.dFooter;
-    document.getElementById("lbl-atmosphere").innerText = u.lblAtmosphere;
-    document.getElementById("lbl-wind").innerText = u.lblWind;
-    document.getElementById("lbl-news").innerText = u.lblNews;
-    document.getElementById("speakBtn").innerText = u.speakBtn;
-    document.getElementById("stopBtn").innerText = u.stopBtn;
-    document.getElementById("langToggleBtn").innerText = u.langBtnText;
-    document.getElementById("btn-random").innerText = u.randomBtn;
+    stopPlanetMusic();
 
-    if (activePlanetKey) {
-      window.promeniInterfejs(activePlanetKey);
-    }
-  };
+    currentAudioPlanet = planetKey;
+    planetAudio.src = planet.audio;
+    planetAudio.load();
 
-  window.speakReport = function() {
-    if(currentReportText) {
+    planetAudio.play().catch(error => {
+      console.error(
+        "Ne mogu da pokrenem jingle:",
+        planet.audio,
+        error
+      );
+
+      currentAudioPlanet = null;
+    });
+  }
+
+  function changePlanetMusic(planetKey) {
+    playPlanetMusic(planetKey);
+  }
+
+  planetAudio.addEventListener("error", () => {
+    console.error(
+      "GREŠKA: Proveri MP3 fajl:",
+      planetAudio.src,
+      planetAudio.error
+    );
+  });
+
+  // =====================================
+  // GOVOR VODITELJA
+  // =====================================
+
+  function stopSpeech() {
+    if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      
-      const t = new SpeechSynthesisUtterance(currentReportText);
-      t.pitch = .5;
-      t.rate = 1;
-      t.volume = 1;
-      
-      const o = window.speechSynthesis.getVoices();
-      let langFilter = currentLang === "sr" ? ["sr", "hr", "bs"] : ["en"];
-      var e = o.find(voice => langFilter.some(l => voice.lang.includes(l)));
-      if (e) {
-        t.voice = e;
-      }
-      
-      if (!planetAudio.paused) {
-        planetAudio.volume = 0.08;
-      }
-      
-      t.onend = function() {
-        if (!planetAudio.paused) {
-          planetAudio.volume = 0.25;
-        }
-      };
-      
-      t.onerror = function() {
-        if (!planetAudio.paused) {
-          planetAudio.volume = 0.25;
-        }
-      };
-      
-      window.speechSynthesis.speak(t);
     }
-  };
 
-  window.stopSpeech = function() {
-    window.speechSynthesis.cancel();
-    
     if (!planetAudio.paused) {
       planetAudio.volume = 0.25;
     }
-  };
+  }
 
-  resetToInitial();
+  function speakReport() {
+    if (!currentReport) return;
+
+    if (!("speechSynthesis" in window)) {
+      console.warn(
+        "Pregledač ne podržava govornu sintezu."
+      );
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(
+      currentReport
+    );
+
+    utterance.pitch = 0.8;
+    utterance.rate = 1;
+    utterance.volume = 1;
+
+    utterance.lang =
+      currentLang === "sr" ? "sr-RS" : "en-US";
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const voice = voices.find(v =>
+      currentLang === "sr"
+        ? /^(sr|hr|bs)/i.test(v.lang)
+        : /^en/i.test(v.lang)
+    );
+
+    if (voice) {
+      utterance.voice = voice;
+    }
+
+    if (!planetAudio.paused) {
+      planetAudio.volume = 0.08;
+    }
+
+    utterance.onend = () => {
+      if (!planetAudio.paused) {
+        planetAudio.volume = 0.25;
+      }
+    };
+
+    utterance.onerror = () => {
+      if (!planetAudio.paused) {
+        planetAudio.volume = 0.25;
+      }
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // =====================================
+  // NOVA VEST
+  // =====================================
+
+  function refreshReport() {
+    if (!activePlanet) return;
+
+    currentReport = getRandomReport(
+      activePlanet,
+      currentLang
+    );
+
+    elements.reportText.textContent = currentReport;
+
+    stopSpeech();
+  }
+
+  // =====================================
+  // IZBOR PLANETE
+  // =====================================
+
+  function selectPlanet(key) {
+    const planet = planets[key];
+
+    if (!planet) return;
+
+    stopSpeech();
+
+    activePlanet = key;
+    lastReportIndex = -1;
+
+    const data = planet.data[currentLang];
+
+    // PROMENA CSS POZADINE PLANETE
+
+    document.body.classList.remove(
+      "bg-merkur",
+      "bg-venera",
+      "bg-zemlja",
+      "bg-mars",
+      "bg-jupiter",
+      "bg-saturn",
+      "bg-uran",
+      "bg-neptun"
+    );
+
+    document.body.classList.add("bg-" + key);
+
+    // PROMENA BOJA INTERFEJSA
+
+    document.documentElement.style.setProperty(
+      "--accent",
+      planet.color
+    );
+
+    document.documentElement.style.setProperty(
+      "--panel",
+      planet.panel
+    );
+
+    document.documentElement.style.setProperty(
+      "--glow",
+      planet.glow
+    );
+
+    // OZNAČAVANJE IZABRANE PLANETE
+
+    elements.planetList
+      .querySelectorAll(".planet-button")
+      .forEach(button => {
+        const selected =
+          button.dataset.planet === key;
+
+        button.classList.toggle(
+          "selected",
+          selected
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          String(selected)
+        );
+      });
+
+    // PRIKAZ VREMENSKOG IZVEŠTAJA
+
+    elements.welcomeView.hidden = true;
+    elements.weatherView.hidden = false;
+
+    elements.planetName.textContent = data.name;
+    elements.temperature.textContent = data.temp;
+    elements.atmosphere.textContent = data.atmosphere;
+    elements.wind.textContent = data.wind;
+    elements.planetType.textContent = data.type;
+    elements.danger.textContent = data.danger;
+
+    refreshReport();
+
+    // POKRETANJE MUZIKE
+
+    changePlanetMusic(key);
+  }
+
+  // =====================================
+  // PROMENA JEZIKA
+  // =====================================
+
+  function toggleLanguage() {
+    currentLang =
+      currentLang === "sr" ? "en" : "sr";
+
+    const t = translations[currentLang];
+
+    $("planet-heading").textContent = t.heading;
+    $("welcomeTitle").textContent = t.welcomeTitle;
+    $("welcomeText").textContent = t.welcomeText;
+    $("welcomeFooter").textContent = t.footer;
+
+    $("atmosphereLabel").textContent = t.atmosphere;
+    $("windLabel").textContent = t.wind;
+    $("distanceLabel").textContent = t.type;
+    $("dangerLabel").textContent = t.danger;
+    $("reportTitle").textContent = t.report;
+
+    elements.refreshButton.textContent = t.refresh;
+    elements.speakButton.textContent = t.speak;
+    elements.stopButton.textContent = t.stop;
+    elements.langToggle.textContent = t.lang;
+
+    if (activePlanet) {
+      selectPlanet(activePlanet);
+    }
+  }
+
+  // =====================================
+  // KLIK NA PLANETU
+  // =====================================
+
+  elements.planetList.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest(
+        ".planet-button"
+      );
+
+      if (!button) return;
+
+      const planetKey = button.dataset.planet;
+
+      selectPlanet(planetKey);
+    }
+  );
+
+  // =====================================
+  // DOGAĐAJI NA DUGMADIMA
+  // =====================================
+
+  elements.langToggle.addEventListener(
+    "click",
+    toggleLanguage
+  );
+
+  elements.refreshButton.addEventListener(
+    "click",
+    refreshReport
+  );
+
+  elements.speakButton.addEventListener(
+    "click",
+    speakReport
+  );
+
+  elements.stopButton.addEventListener(
+    "click",
+    stopSpeech
+  );
+
+  // =====================================
+  // PROMENA TABA / VIDŽETA
+  // =====================================
+
+  
+  // =====================================
+  // MUZIKA NASTAVLJA DA SVIRA U POZADINI
+  // =====================================
+
+  document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+
+      // Zaustavi samo glas voditelja
+      stopSpeech();
+
+      // NE ZAUSTAVLJAJ MUZIKU!
+      // NE RESTARTUJ AUDIO!
+
+    }
+
+  });
+
+  // Dodatna zaštita od slučajnog resetovanja
+  window.addEventListener("pagehide", () => {
+    // Ne diramo planetAudio
+  });
+
+  window.addEventListener("pageshow", () => {
+    // Ne pokrećemo ponovo muziku
+    // Ona nastavlja da svira gde je stala
+  });
+
+
+  // =====================================
+  // POČETNO STANJE
+  // =====================================
+
+  elements.weatherView.hidden = true;
+  elements.welcomeView.hidden = false;
+
+  document.body.classList.remove(
+    "bg-merkur",
+    "bg-venera",
+    "bg-zemlja",
+    "bg-mars",
+    "bg-jupiter",
+    "bg-saturn",
+    "bg-uran",
+    "bg-neptun"
+  );
+
+  console.log(
+    "ALIEN WEATHER REPORT - SISTEM USPEŠNO POKRENUT!"
+  );
+
 });

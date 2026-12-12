@@ -1,69 +1,188 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="sr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d1c">
+  <meta name="description" content="Alien Weather Report - intergalaktička vremenska prognoza za sve planete Sunčevog sistema.">
+
   <title>Alien Weather Report</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23172554'/%3E%3Cstop offset='100%25' stop-color='%23070b14'/%3E%3C/radialGradient%3E%3CradialGradient id='alien' cx='45%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23a3e635'/%3E%3Cstop offset='65%25' stop-color='%2322c55e'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E%3Cpath d='M32 11 C19 11 13 21 15 32 C17 42 26 53 32 53 C38 53 47 42 49 32 C51 21 45 11 32 11 Z' fill='url(%23alien)'/%3E%3Cellipse cx='23' cy='31' rx='6.5' ry='4.2' transform='rotate(22 23 31)' fill='%23090d16'/%3E%3Cellipse cx='41' cy='31' rx='6.5' ry='4.2' transform='rotate(-22 41 31)' fill='%23090d16'/%3E%3Ccircle cx='21' cy='29.5' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='29.5' r='1.5' fill='%23ffffff'/%3E%3Cpath d='M27 43 Q32 46 37 43' fill='none' stroke='%230f172a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
-  />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👽</text></svg>">
   <script src="script.js" defer></script>
 </head>
-<body>
-  <div class="container">
-    <div class="top-bar">
-      <div class="planet p1" id="p-merkur" onclick="promeniInterfejs('merkur')" title="Merkur"></div>
-      <div class="planet p2" id="p-venera" onclick="promeniInterfejs('venera')" title="Venera"></div>
-      <div class="planet p3" id="p-zemlja" onclick="promeniInterfejs('zemlja')" title="Zemlja"></div>
-      <div class="planet p4" id="p-mars" onclick="promeniInterfejs('mars')" title="Mars"></div>
-      <div class="planet p5" id="p-jupiter" onclick="promeniInterfejs('jupiter')" title="Jupiter"></div>
-      <div class="planet p6" id="p-saturn" onclick="promeniInterfejs('saturn')" title="Saturn"></div>
-      <div class="planet p7" id="p-uran" onclick="promeniInterfejs('uran')" title="Uran"></div>
-      <div class="planet p8" id="p-neptun" onclick="promeniInterfejs('neptun')" title="Neptun"></div>
-      
-      <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">🌐 EN</button>
-    </div>
 
-    <div class="main-box" id="glavni-prozor">
-      <div class="izvestaj-default" id="default-view">
-        <span style="font-size:26px;margin-bottom:10px" id="d-title">👽 DOBRODOŠLI NA INTERGALAKTIČKI RADAR! 📡</span>
-        <span style="font-size:15px;opacity:.9" id="d-subtitle">Izaberi planetu iznad da vidiš da li ti danas treba skafander, krema za sunčanje ili tvoj brod za spašavanje.</span>
-        <span style="font-size:13px;margin-top:15px;color:var(--border-color);animation:pulse 1.5s infinite" id="d-footer">👇 Klikni na bilo koju lopticu gore i rizikuj život 👇</span>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <main class="container">
+
+    <header class="top-header">
+
+      <div class="header-controls">
+        <button class="control-btn" id="langToggle">
+          🌐 EN
+        </button>
       </div>
-      
-      <div class="weather-content" id="weather-view">
-        <div class="card-header">
-          <h2 id="w-name">--</h2>
-          <span class="badge" id="w-temp">-- °C</span>
+    </header>
+
+    <section class="planet-section">
+      <div class="section-heading">
+        <span class="status-dot"></span>
+        <span id="planet-heading">IZABERI PLANETU</span>
+        <span class="live-label">● LIVE SYSTEM</span>
+      </div>
+
+      <div class="planet-list" id="planetList">
+
+        <button class="planet-button" data-planet="merkur" aria-label="Merkur">
+          <span class="planet mercury"></span>
+          <span>MERKUR</span>
+        </button>
+
+        <button class="planet-button" data-planet="venera" aria-label="Venera">
+          <span class="planet venus"></span>
+          <span>VENERA</span>
+        </button>
+
+        <button class="planet-button" data-planet="zemlja" aria-label="Zemlja">
+          <span class="planet earth"></span>
+          <span>ZEMLJA</span>
+        </button>
+
+        <button class="planet-button" data-planet="mars" aria-label="Mars">
+          <span class="planet mars"></span>
+          <span>MARS</span>
+        </button>
+
+        <button class="planet-button" data-planet="jupiter" aria-label="Jupiter">
+          <span class="planet jupiter"></span>
+          <span>JUPITER</span>
+        </button>
+
+        <button class="planet-button" data-planet="saturn" aria-label="Saturn">
+          <span class="planet saturn"></span>
+          <span>SATURN</span>
+        </button>
+
+        <button class="planet-button" data-planet="uran" aria-label="Uran">
+          <span class="planet uranus"></span>
+          <span>URAN</span>
+        </button>
+
+        <button class="planet-button" data-planet="neptun" aria-label="Neptun">
+          <span class="planet neptune"></span>
+          <span>NEPTUN</span>
+        </button>
+
+      </div>
+    </section>
+
+    <section class="main-panel" id="mainPanel">
+
+      <div class="welcome-view" id="welcomeView">
+        <div class="alien-animation">👽</div>
+
+        <div class="welcome-tag">GALACTIC WEATHER STATION 001</div>
+
+        <h2 id="welcomeTitle">
+          DOBRODOŠLI NA<br>
+          <span>INTERGALAKTIČKI RADAR!</span>
+        </h2>
+
+        <p id="welcomeText">
+          Izaberi planetu i proveri da li ti treba
+          skafander, krema za sunčanje ili svemirski brod.
+        </p>
+
+        <div class="scan-animation">
+          <span></span>
+          <span></span>
+          <span></span>
         </div>
-        <div class="stat-grid">
-          <div class="stat-item">
-            <span class="label" id="lbl-atmosphere">Atmosfera</span>
-            <span class="value" id="w-atmosphere">--</span>
+
+        <p class="welcome-footer" id="welcomeFooter">
+          ↓ IZABERI PLANETU DA ZAPOČNEŠ MISIJU ↓
+        </p>
+      </div>
+
+      <div class="weather-view" id="weatherView" hidden>
+
+        <div class="weather-header">
+          <div>
+            <span class="planet-category" id="planetCategory">
+              PLANETARY REPORT
+            </span>
+
+            <h2 id="planetName">--</h2>
           </div>
-          <div class="stat-item">
-            <span class="label" id="lbl-wind">Brzina vetra</span>
-            <span class="value" id="w-wind">--</span>
-          </div>
+
+          <div class="temperature" id="temperature">--</div>
         </div>
+
+        <div class="weather-stats">
+
+          <div class="stat-card">
+            <span class="stat-icon">🌫️</span>
+            <span class="stat-label" id="atmosphereLabel">ATMOSFERA</span>
+            <strong id="atmosphere">--</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-icon">💨</span>
+            <span class="stat-label" id="windLabel">BRZINA VETRA</span>
+            <strong id="wind">--</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-icon">🪐</span>
+            <span class="stat-label" id="distanceLabel">PLANETA</span>
+            <strong id="planetType">--</strong>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-icon">⚠️</span>
+            <span class="stat-label" id="dangerLabel">OPASNOST</span>
+            <strong id="danger">--</strong>
+          </div>
+
+        </div>
+
         <div class="report-box">
-          <h3 id="lbl-news">📢 Vesti sa terena:</h3>
-          <p id="w-report">--</p>
+          <div class="report-header">
+            <h3 id="reportTitle">📡 VESTI SA TERENA</h3>
+            <span class="live-badge">LIVE</span>
+          </div>
+
+          <p id="reportText">--</p>
+
+          <button class="report-refresh" id="refreshButton">
+            🎲 NOVA LUDA VEST
+          </button>
         </div>
-        
-        <!-- Dodato dugme za generisanje nove lude vesti -->
-        <button class="btn-audio" style="margin-bottom: 8px;" onclick="osveziVesti()" id="btn-random">🎲 Nova luda vest</button>
 
         <div class="audio-controls">
-          <button class="btn-audio" id="speakBtn" onclick="speakReport()">🔊 Pokreni glas voditelja</button>
-          <button class="btn-audio btn-stop" id="stopBtn" onclick="stopSpeech()">⏹ Zaustavi</button>
+          <button class="action-button speak-button" id="speakButton">
+            🔊 POKRENI GLAS VODITELJA
+          </button>
+
+          <button class="action-button stop-button" id="stopButton">
+            ⏹ ZAUSTAVI
+          </button>
         </div>
+
       </div>
-    </div>
-  </div>
+
+    </section>
+
+  </main>
+
+  <audio id="planetAudio" preload="none"></audio>
+
 </body>
 </html>

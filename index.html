@@ -3,193 +3,427 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galisphere - Space Systems, Simulations & AI</title>
-    
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Galisphere - Pregled svemirskih sistema, simulacija i AI modula / Overview of space systems, simulations, and AI modules.">
-    <meta name="keywords" content="space systems, 3d solar system, gravitational slingshot, astronomy simulation, space command labs">
-    <meta name="author" content="Space Command Labs">
+    <meta name="theme-color" content="#05050a">
 
-    <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:title" content="Galisphere - Space Systems & Simulations">
-    <meta property="og:description" content="Pregled svemirskih sistema, simulacija i AI modula.">
+    <title>Galisphere | Space Systems, Simulations & AI</title>
+
+    <!-- SEO -->
+    <meta name="description" content="Galisphere - Explore interactive space systems, astronomical simulations, gravitational mechanics and AI-powered experiences.">
+    <meta name="keywords" content="Galisphere, space systems, solar system, astronomy, space simulation, AI, gravitational slingshot">
+    <meta name="author" content="Space Command Labs">
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://galisphere.space/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Galisphere | Space Command Labs">
+    <meta property="og:description" content="Explore the universe through interactive simulations, space systems and AI experiences.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://galisphere.space">
+    <meta property="og:url" content="https://galisphere.space/">
     <meta property="og:image" content="https://galisphere.space/og-banner.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    
+    <meta property="og:locale" content="sr_RS">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Galisphere | Space Command Labs">
+    <meta name="twitter:description" content="Space systems, simulations and AI experiences.">
+    <meta name="twitter:image" content="https://galisphere.space/og-banner.jpg">
+
     <!-- Favicon -->
-    <link href="favicon.png" rel="icon" type="image/png">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    
-    <!-- Language Initialization Script (FOUC Prevention) -->
+    <link rel="icon" href="favicon.png" type="image/png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- Language initialization -->
     <script>
-        (function() {
-            const savedLang = localStorage.getItem('galisphere_lang');
-            const browserLang = navigator.language || navigator.userLanguage;
-            const initialLang = savedLang || (browserLang && browserLang.startsWith('en') ? 'en' : 'sr');
-            document.documentElement.lang = initialLang;
-            window.currentLang = initialLang;
+        (() => {
+            try {
+                const saved = localStorage.getItem('galisphere_lang');
+
+                const browser = navigator.language || 'sr';
+
+                const language =
+                    saved === 'en' || saved === 'sr'
+                        ? saved
+                        : browser.toLowerCase().startsWith('en')
+                            ? 'en'
+                            : 'sr';
+
+                document.documentElement.lang = language;
+
+                window.currentLang = language;
+
+            } catch {
+                window.currentLang = 'sr';
+                document.documentElement.lang = 'sr';
+            }
         })();
     </script>
 
-    <!-- MathJax Configuration -->
+    <!-- MathJax -->
     <script>
         window.MathJax = {
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
                 displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                typeset: false
             }
         };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
 
     <style>
+
+        /* =================================
+           1. ROOT VARIABLES
+        ================================= */
+
         :root {
             --bg-color: #05050a;
-            --panel-bg: rgba(10, 15, 30, 0.85);
+            --bg-secondary: #090d18;
+
+            --panel-bg: rgba(12, 18, 35, 0.82);
+
             --neon-cyan: #00f0ff;
             --neon-purple: #b000ff;
             --neon-pink: #ff0055;
+
             --text-main: #e0e6ed;
-            --border-glow: 0 0 15px rgba(0, 240, 255, 0.3);
+            --text-muted: #929eaf;
+
+            --border-color: rgba(0, 240, 255, 0.35);
+
+            --glow-cyan:
+                0 0 10px rgba(0, 240, 255, 0.3),
+                0 0 25px rgba(0, 240, 255, 0.15);
+
+            --transition: 0.3s ease;
+
+            --max-width: 1250px;
         }
 
-        * {
+
+        /* =================================
+           2. RESET
+        ================================= */
+
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 30px;
+        }
+
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Share Tech Mono', monospace;
-            overflow-x: hidden;
-            background-image: radial-gradient(circle at 50% 50%, #101525 0%, #05050a 100%);
             min-height: 100vh;
+
+            background:
+                radial-gradient(
+                    circle at 50% 35%,
+                    #10172b 0%,
+                    #080a13 45%,
+                    #05050a 100%
+                );
+
+            color: var(--text-main);
+
+            font-family: 'Share Tech Mono', monospace;
+
+            overflow-x: hidden;
+
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Fokus stilovi za pristupačnost (Accessibility) */
-        a:focus-visible, button:focus-visible {
+
+        /* =================================
+           3. ACCESSIBILITY
+        ================================= */
+
+        a:focus-visible,
+        button:focus-visible {
             outline: 2px dashed var(--neon-cyan);
-            outline-offset: 4px;
+            outline-offset: 5px;
         }
 
-        /* Animirana pozadina sa zvezdama */
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 15px;
+            z-index: 1000;
+
+            padding: 12px 20px;
+
+            background: var(--neon-cyan);
+            color: #000;
+
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .skip-link:focus {
+            top: 15px;
+        }
+
+        ::selection {
+            background: var(--neon-cyan);
+            color: #000;
+        }
+
+        /* =================================
+           4. STAR BACKGROUND
+        ================================= */
+
         .stars {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'><circle cx='30' cy='45' r='1' fill='%23ffffff' opacity='0.8'/><circle cx='180' cy='90' r='1.5' fill='%2300f0ff' opacity='0.7'/><circle cx='90' cy='210' r='1' fill='%23ffffff' opacity='0.5'/><circle cx='250' cy='260' r='1.2' fill='%23b000ff' opacity='0.6'/><circle cx='140' cy='150' r='0.8' fill='%23ffffff' opacity='0.9'/></svg>") repeat;
+            inset: 0;
             z-index: 0;
-            opacity: 0.6;
-            animation: moveStars 120s linear infinite;
-            will-change: background-position;
+            pointer-events: none;
+
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, #fff 100%, transparent),
+                radial-gradient(2px 2px at 30% 70%, var(--neon-cyan) 100%, transparent),
+                radial-gradient(1px 1px at 60% 40%, #fff 100%, transparent),
+                radial-gradient(1px 1px at 80% 80%, var(--neon-purple) 100%, transparent),
+                radial-gradient(2px 2px at 90% 10%, #fff 100%, transparent);
+
+            background-size: 250px 250px;
+            opacity: 0.5;
+
+            animation: moveStars 100s linear infinite;
         }
 
         @keyframes moveStars {
-            from { background-position: 0 0; }
-            to { background-position: -10000px 5000px; }
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: -2000px 1000px;
+            }
         }
 
-        /* Jezički prekidač */
+
+        /* =================================
+           5. LANGUAGE SWITCHER
+        ================================= */
+
         .lang-switcher {
             position: absolute;
-            top: 20px;
+            top: 25px;
             right: 30px;
             z-index: 20;
         }
 
         .btn-lang {
-            background: transparent;
+            background: rgba(0, 240, 255, 0.05);
+
             color: var(--neon-cyan);
+
             border: 1px solid var(--neon-cyan);
-            padding: 8px 16px;
+            border-radius: 5px;
+
+            padding: 10px 18px;
+
             font-family: 'Orbitron', sans-serif;
-            font-weight: bold;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+
             cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-            text-shadow: 0 0 5px var(--neon-cyan);
-            box-shadow: 0 0 5px rgba(0, 240, 255, 0.2);
+
+            transition: var(--transition);
         }
 
         .btn-lang:hover {
             background: var(--neon-cyan);
             color: #000;
-            box-shadow: 0 0 15px var(--neon-cyan);
+
+            box-shadow: var(--glow-cyan);
         }
+
+
+        /* =================================
+           6. HEADER
+        ================================= */
 
         header {
             position: relative;
-            z-index: 10;
+            z-index: 5;
+
             text-align: center;
-            padding: 50px 20px;
-            border-bottom: 2px solid var(--neon-cyan);
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
-            background: rgba(5, 5, 10, 0.9);
+
+            padding: 95px 20px 65px;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(5, 5, 10, 0.95),
+                    rgba(5, 5, 10, 0.65)
+                );
+
+            border-bottom: 1px solid var(--border-color);
+
+            box-shadow:
+                0 10px 40px rgba(0, 240, 255, 0.05);
+        }
+
+        .header-label {
+            display: inline-block;
+
+            color: var(--neon-purple);
+
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+
+            margin-bottom: 20px;
         }
 
         header h1 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 2.8rem;
+
+            font-size: clamp(2.5rem, 7vw, 5rem);
+
+            font-weight: 900;
+
+            letter-spacing: 5px;
+
             color: var(--neon-cyan);
-            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
-            letter-spacing: 3px;
+
+            text-shadow:
+                0 0 10px var(--neon-cyan),
+                0 0 25px rgba(0, 240, 255, 0.5),
+                0 0 50px rgba(0, 240, 255, 0.2);
         }
 
         header p {
-            color: var(--text-main);
-            margin-top: 15px;
-            font-size: 1.2rem;
-            opacity: 0.8;
+            max-width: 750px;
+
+            margin: 20px auto 0;
+
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+
+            line-height: 1.8;
+
+            color: var(--text-muted);
         }
 
-        .container {
+        .header-line {
+            width: 100px;
+            height: 2px;
+
+            margin: 30px auto 0;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--neon-cyan),
+                transparent
+            );
+
+            box-shadow: 0 0 12px var(--neon-cyan);
+        }
+
+
+        /* =================================
+           7. MAIN CONTAINER
+        ================================= */
+
+        main.container {
             position: relative;
-            z-index: 10;
-            max-width: 1200px;
-            margin: 50px auto;
-            padding: 0 20px;
+            z-index: 5;
+
+            width: 100%;
+            max-width: var(--max-width);
+
+            margin: 0 auto;
+
+            padding: 65px 25px;
+
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+
             gap: 30px;
+
+            flex: 1;
         }
 
-        /* Kartica */
+
+        /* =================================
+           8. PROJECT CARDS
+        ================================= */
+
         .project-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--neon-cyan);
-            border-radius: 10px;
-            padding: 30px;
-            box-shadow: var(--border-glow);
-            backdrop-filter: blur(5px);
-            transition: all 0.3s ease;
+            position: relative;
+
             display: flex;
             flex-direction: column;
             align-items: center;
+
             text-align: center;
-            position: relative;
+
+            padding: 38px 30px;
+
+            min-height: 420px;
+
+            background: var(--panel-bg);
+
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+
             overflow: hidden;
+
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+
+            box-shadow:
+                0 0 15px rgba(0, 240, 255, 0.05);
+
+            transition:
+                transform 0.35s ease,
+                border-color 0.35s ease,
+                box-shadow 0.35s ease;
         }
 
         .project-card::before {
-            content: '';
+            content: "";
+
             position: absolute;
+
             top: 0;
             left: -100%;
+
             width: 100%;
             height: 2px;
-            background: linear-gradient(90deg, transparent, var(--neon-cyan));
-            transition: 0.5s;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--neon-cyan),
+                transparent
+            );
+
+            transition: left 0.6s ease;
         }
 
         .project-card:hover::before {
@@ -197,213 +431,783 @@
         }
 
         .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
-            border-color: var(--neon-pink);
+            transform: translateY(-9px);
+
+            border-color: var(--neon-cyan);
+
+            box-shadow:
+                0 0 20px rgba(0, 240, 255, 0.15),
+                0 0 45px rgba(0, 240, 255, 0.08);
         }
 
+
+        /* =================================
+           9. CARD LOGOS
+        ================================= */
+
         .card-logo {
-            width: 90px;
-            height: 90px;
-            border: 2px solid var(--neon-cyan);
-            border-radius: 50%;
+            width: 95px;
+            height: 95px;
+
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            background: rgba(0, 240, 255, 0.05);
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+            flex-shrink: 0;
+
+            margin-bottom: 25px;
+
+            font-size: 2.8rem;
+
+            border: 2px solid var(--neon-cyan);
+            border-radius: 50%;
+
+            background: rgba(0, 240, 255, 0.04);
+
+            box-shadow:
+                0 0 15px rgba(0, 240, 255, 0.15),
+                inset 0 0 15px rgba(0, 240, 255, 0.05);
+
+            transition: var(--transition);
         }
 
         .project-card:hover .card-logo {
-            transform: scale(1.1) rotate(10deg);
-            border-color: var(--neon-pink);
-            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+            transform: scale(1.1) rotate(8deg);
+
+            border-color: var(--neon-purple);
+
+            box-shadow:
+                0 0 25px rgba(176, 0, 255, 0.4);
         }
+
+
+        /* =================================
+           10. CARD CONTENT
+        ================================= */
 
         .project-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
+
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
+
+            font-weight: 700;
+
             color: var(--neon-cyan);
-            margin-bottom: 15px;
+
             letter-spacing: 1px;
+
+            margin-bottom: 18px;
+
+            line-height: 1.5;
         }
 
         .project-desc {
-            margin-bottom: 25px;
-            line-height: 1.6;
-            opacity: 0.85;
+            color: var(--text-muted);
+
             font-size: 0.95rem;
+
+            line-height: 1.8;
+
+            margin-bottom: 30px;
+
             flex-grow: 1;
         }
 
+        .project-desc mjx-container {
+            color: var(--neon-cyan) !important;
+        }
+
+
+        /* =================================
+           11. PROJECT BUTTONS
+        ================================= */
+
         .btn-sci {
-            background: transparent;
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            min-width: 160px;
+
+            padding: 13px 25px;
+
+            background: rgba(0, 240, 255, 0.04);
+
             color: var(--neon-cyan);
+
             border: 1px solid var(--neon-cyan);
-            padding: 10px 25px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: bold;
-            font-size: 0.85rem;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-            text-shadow: 0 0 5px var(--neon-cyan);
-            box-shadow: 0 0 5px rgba(0, 240, 255, 0.2);
+            border-radius: 5px;
+
             text-decoration: none;
-            display: inline-block;
+
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+
+            letter-spacing: 1px;
+
+            transition: var(--transition);
         }
 
         .btn-sci:hover {
             background: var(--neon-cyan);
+
             color: #000;
-            box-shadow: 0 0 15px var(--neon-cyan);
+
+            box-shadow:
+                0 0 12px var(--neon-cyan),
+                0 0 30px rgba(0, 240, 255, 0.3);
+
+            transform: translateY(-3px);
         }
+
+        .btn-sci:active {
+            transform: scale(0.97);
+        }
+        /* =================================
+           12. FOOTER
+        ================================= */
 
         footer {
-            text-align: center;
-            padding: 30px;
-            margin-top: 50px;
-            border-top: 1px solid rgba(0, 240, 255, 0.2);
-            font-size: 0.9rem;
-            opacity: 0.6;
             position: relative;
-            z-index: 10;
+            z-index: 5;
+
+            width: 100%;
+
+            padding: 35px 20px;
+
+            text-align: center;
+
+            background: rgba(5, 5, 10, 0.75);
+
+            border-top: 1px solid var(--border-color);
         }
+
+        footer p {
+            color: var(--text-muted);
+
+            font-size: 0.85rem;
+
+            line-height: 1.8;
+        }
+
+        .footer-brand {
+            display: block;
+
+            margin-bottom: 10px;
+
+            color: var(--neon-cyan);
+
+            font-family: 'Orbitron', sans-serif;
+
+            font-size: 0.75rem;
+
+            letter-spacing: 3px;
+        }
+
+
+        /* =================================
+           13. RESPONSIVE TABLETS
+        ================================= */
+
+        @media (max-width: 768px) {
+
+            header {
+                padding: 115px 20px 50px;
+            }
+
+            header h1 {
+                letter-spacing: 3px;
+            }
+
+            main.container {
+                padding: 40px 20px;
+
+                gap: 22px;
+            }
+
+            .project-card {
+                min-height: 390px;
+
+                padding: 30px 25px;
+            }
+
+            .lang-switcher {
+                top: 20px;
+                right: 20px;
+            }
+        }
+
+
+        /* =================================
+           14. RESPONSIVE MOBILE
+        ================================= */
+
+        @media (max-width: 480px) {
+
+            header {
+                padding: 105px 15px 40px;
+            }
+
+            header h1 {
+                font-size: 2.3rem;
+                letter-spacing: 2px;
+            }
+
+            header p {
+                font-size: 0.9rem;
+            }
+
+            .header-label {
+                font-size: 0.65rem;
+                letter-spacing: 2px;
+            }
+
+            main.container {
+                padding: 30px 15px;
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .project-card {
+                min-height: 370px;
+                padding: 30px 22px;
+            }
+
+            .card-logo {
+                width: 80px;
+                height: 80px;
+                font-size: 2.3rem;
+            }
+
+            .project-title {
+                font-size: 1.1rem;
+            }
+
+            .project-desc {
+                font-size: 0.88rem;
+            }
+
+            .btn-lang {
+                padding: 8px 12px;
+                font-size: 0.65rem;
+            }
+
+            footer {
+                padding: 25px 15px;
+            }
+        }
+
+
+        /* =================================
+           15. REDUCED MOTION
+        ================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+
+                transition-duration: 0.01ms !important;
+
+                scroll-behavior: auto !important;
+            }
+
+            .project-card:hover {
+                transform: none;
+            }
+        }
+
+
+        /* =================================
+           16. TOUCH DEVICES
+        ================================= */
+
+        @media (hover: none) {
+
+            .project-card:hover {
+                transform: none;
+            }
+
+            .project-card:hover .card-logo {
+                transform: none;
+            }
+
+            .btn-sci:hover {
+                transform: none;
+            }
+        }
+
+
+        /* =================================
+           17. HIGH CONTRAST
+        ================================= */
+
+        @media (prefers-contrast: more) {
+
+            :root {
+                --text-muted: #c5d0df;
+                --border-color: #00f0ff;
+            }
+
+            .project-card {
+                border-width: 2px;
+            }
+        }
+
     </style>
 </head>
+
 <body>
 
+    <!-- Skip navigation -->
+    <a href="#main-content" class="skip-link" data-key="skip_link">
+        Preskoči na sadržaj
+    </a>
+
+    <!-- Animated background -->
     <div class="stars" aria-hidden="true"></div>
 
-    <!-- Jezički prekidač -->
+    <!-- Language switcher -->
     <div class="lang-switcher">
-        <button id="langToggle" class="btn-lang" onclick="toggleLanguage()" aria-label="Promeni jezik sajta">EN</button>
+        <button
+            id="langToggle"
+            class="btn-lang"
+            type="button"
+            aria-label="Promeni jezik sajta"
+            aria-live="polite">
+            ENGLISH
+        </button>
     </div>
 
+    <!-- Header -->
     <header>
-        <h1 data-key="header_title">Galisphere</h1>
-        <p data-key="header_desc">Pregled svemirskih sistema, simulacija i AI modula</p>
+
+        <span class="header-label" data-key="header_label">
+            SPACE COMMAND LABS PRESENTS
+        </span>
+
+        <h1>Galisphere</h1>
+
+        <p data-key="header_desc">
+            Pregled svemirskih sistema, simulacija i AI modula.
+        </p>
+
+        <div class="header-line" aria-hidden="true"></div>
+
     </header>
 
-    <main class="container">
+    <!-- Main content -->
+    <main class="container" id="main-content">
 
-        <!-- KARTICA 1 -->
+        <!-- Project 1 -->
         <article class="project-card">
-            <div class="card-logo" aria-hidden="true">🌌</div>
-            <h2 class="project-title" data-key="card1_title">3D Sunčev sistem</h2>
-            <div class="project-desc" data-key="card1_desc">Interaktivni 3D model Sunčevog sistema sa realnim orbitama planeta.</div>
-            <a href="solar-system/index.html" class="btn-sci" data-key="btn_details">DETALJNIJE</a>
+
+            <div class="card-logo" aria-hidden="true">
+                🌌
+            </div>
+
+            <h2 class="project-title" data-key="card1_title">
+                3D Sunčev sistem
+            </h2>
+
+            <div class="project-desc" data-key="card1_desc">
+                Interaktivni 3D model Sunčevog sistema sa realnim efemeridama planeta.
+            </div>
+
+            <a
+                href="solar-system/index.html"
+                class="btn-sci"
+                data-key="btn_details">
+                DETALJNIJE
+            </a>
+
         </article>
 
-        <!-- KARTICA 2 -->
+
+        <!-- Project 2 -->
         <article class="project-card">
-            <div class="card-logo" aria-hidden="true">🚀</div>
-            <h2 class="project-title" data-key="card2_title">Gravitaciona Praćka</h2>
-            <div class="project-desc" data-key="card2_desc">Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila ($F = G \frac{m_1 m_2}{r^2}$) u realnom vremenu i prolaskom kroz asteroide.</div>
-            <a href="gravitational-slingshot/index.html" class="btn-sci" data-key="btn_details">DETALJNIJE</a>
+
+            <div class="card-logo" aria-hidden="true">
+                🚀
+            </div>
+
+            <h2 class="project-title" data-key="card2_title">
+                Gravitaciona Praćka
+            </h2>
+
+            <div class="project-desc" data-key="card2_desc">
+                Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila
+                ($F = G \frac{m_1 m_2}{r^2}$) u realnom vremenu.
+            </div>
+
+            <a
+                href="gravitational-slingshot/index.html"
+                class="btn-sci"
+                data-key="btn_details">
+                DETALJNIJE
+            </a>
+
         </article>
 
-        <!-- KARTICA 3 -->
+
+        <!-- Project 3 -->
         <article class="project-card">
-            <div class="card-logo" aria-hidden="true">👽</div>
-            <h2 class="project-title" data-key="card3_title">Alien Weather Report</h2>
-            <div class="project-desc" data-key="card3_desc">Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema propraćen glasom robotskog voditelja.</div>
-            <a href="alien-weather-report/index.html" class="btn-sci" data-key="btn_details">DETALJNIJE</a>
+
+            <div class="card-logo" aria-hidden="true">
+                👽
+            </div>
+
+            <h2 class="project-title" data-key="card3_title">
+                Alien Weather Report
+            </h2>
+
+            <div class="project-desc" data-key="card3_desc">
+                Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.
+            </div>
+
+            <a
+                href="alien-weather-report/index.html"
+                class="btn-sci"
+                data-key="btn_details">
+                DETALJNIJE
+            </a>
+
         </article>
 
-        <!-- KARTICA 4 -->
+
+        <!-- Project 4 -->
         <article class="project-card">
-            <div class="card-logo" aria-hidden="true">🎵</div>
-            <h2 class="project-title" data-key="card4_title">Symphony of the Spheres</h2>
-            <div class="project-desc" data-key="card4_desc">Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth "Remix mode".</div>
-            <a href="planet-symphony/index.html" class="btn-sci" data-key="btn_details">DETALJNIJE</a>
+
+            <div class="card-logo" aria-hidden="true">
+                🎵
+            </div>
+
+            <h2 class="project-title" data-key="card4_title">
+                Symphony of the Spheres
+            </h2>
+
+            <div class="project-desc" data-key="card4_desc">
+                Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.
+            </div>
+
+            <a
+                href="planet-symphony/index.html"
+                class="btn-sci"
+                data-key="btn_details">
+                DETALJNIJE
+            </a>
+
         </article>
 
     </main>
 
+    <!-- Footer -->
     <footer>
-        <p data-key="footer_text">&copy; 2026 SPACE COMMAND LABS. Sva prava zadržana.</p>
+
+        <span class="footer-brand">
+            SPACE COMMAND LABS
+        </span>
+
+        <p data-key="footer_text">
+            © 2026 SPACE COMMAND LABS. Sva prava zadržana.
+        </p>
+
     </footer>
 
     <script>
-        // Centralizovani rečnik sa svim tekstovima
+
+        /* =================================
+           1. TRANSLATIONS
+        ================================= */
+
         const translations = {
+
             sr: {
+
                 langButton: "ENGLISH",
-                header_title: "Galisphere",
-                header_desc: "Pregled svemirskih sistema, simulacija i AI modula",
-                card1_title: "3D Sunčev sistem",
-                card1_desc: "Interaktivni 3D model Sunčevog sistema sa realnim efemeridama planeta i suludim \"Time Warp\" režimom ubrzanja vremena za milion puta.",
-                card2_title: "Gravitaciona Praćka",
-                card2_desc: "Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila ($F = G \\frac{m_1 m_2}{r^2}$) u realnom vremenu i prolaskom kroz asteroide.",
-                card3_title: "Alien Weather Report",
-                card3_desc: "Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema propraćen glasom robotskog voditelja.",
-                card4_title: "Symphony of the Spheres",
-                card4_desc: "Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth \"Remix mode\".",
-                btn_details: "DETALJNIJE",
-                footer_text: "&copy; 2026 SPACE COMMAND LABS. Sva prava zadržana."
+
+                langLabel: "Promeni jezik sajta",
+
+                skip_link: "Preskoči na sadržaj",
+
+                header_label: "SPACE COMMAND LABS PREDSTAVLJA",
+
+                header_desc:
+                    "Pregled svemirskih sistema, simulacija i AI modula.",
+
+                card1_title:
+                    "3D Sunčev sistem",
+
+                card1_desc:
+                    "Interaktivni 3D model Sunčevog sistema sa realnim efemeridama planeta i spektakularnim Time Warp režimom ubrzanja vremena.",
+
+                card2_title:
+                    "Gravitaciona Praćka",
+
+                card2_desc:
+                    "Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila ($F = G \\frac{m_1 m_2}{r^2}$) u realnom vremenu i navigacijom kroz asteroide.",
+
+                card3_title:
+                    "Alien Weather Report",
+
+                card3_desc:
+                    "Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.",
+
+                card4_title:
+                    "Symphony of the Spheres",
+
+                card4_desc:
+                    "Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.",
+
+                btn_details:
+                    "DETALJNIJE",
+
+                footer_text:
+                    "© 2026 SPACE COMMAND LABS. Sva prava zadržana."
+
             },
+
+
             en: {
+
                 langButton: "SRPSKI",
-                header_title: "Galisphere",
-                header_desc: "Overview of space systems, simulations, and AI modules",
-                card1_title: "3D Solar System",
-                card1_desc: "Interactive 3D model of the Solar System featuring realistic planetary ephemerides and an insane 'Time Warp' mode for million-fold time acceleration.",
-                card2_title: "Gravitational Slingshot",
-                card2_desc: "A mini-game launching a space probe with real-time gravitational force calculation ($F = G \\frac{m_1 m_2}{r^2}$) and asteroid navigation.",
-                card3_title: "Alien Weather Report",
-                card3_desc: "A satirical alien weather report generator for scorching and freezing planets in the Solar System, accompanied by a robotic host's voice.",
-                card4_title: "Symphony of the Spheres",
-                card4_desc: "Translating astronomical data into sound – each planet plays its own note, while the Sun drives an ambient techno/space-synth 'Remix mode'.",
-                btn_details: "DETAILS",
-                footer_text: "&copy; 2026 SPACE COMMAND LABS. All rights reserved."
+
+                langLabel: "Change website language",
+
+                skip_link: "Skip to content",
+
+                header_label: "SPACE COMMAND LABS PRESENTS",
+
+                header_desc:
+                    "Overview of space systems, simulations and AI modules.",
+
+                card1_title:
+                    "3D Solar System",
+
+                card1_desc:
+                    "Interactive 3D model of the Solar System featuring realistic planetary ephemerides and a spectacular Time Warp mode for accelerated time.",
+
+                card2_title:
+                    "Gravitational Slingshot",
+
+                card2_desc:
+                    "A mini-game launching a space probe with real-time gravitational force calculations ($F = G \\frac{m_1 m_2}{r^2}$) and asteroid navigation.",
+
+                card3_title:
+                    "Alien Weather Report",
+
+                card3_desc:
+                    "A satirical alien weather report generator for scorching and freezing planets across the Solar System, accompanied by a robotic host.",
+
+                card4_title:
+                    "Symphony of the Spheres",
+
+                card4_desc:
+                    "Translating astronomical data into sound – each planet plays its own note, while the Sun drives an ambient techno/space-synth Remix mode.",
+
+                btn_details:
+                    "EXPLORE",
+
+                footer_text:
+                    "© 2026 SPACE COMMAND LABS. All rights reserved."
+
             }
+
         };
 
-        function updateContent() {
-            document.documentElement.lang = window.currentLang;
 
-            // Popunjavanje svih elemenata sa data-key atributom
-            document.querySelectorAll('[data-key]').forEach(element => {
-                const key = element.getAttribute('data-key');
-                if (translations[window.currentLang] && translations[window.currentLang][key]) {
-                    if (key === 'footer_text') {
-                        element.innerHTML = translations[window.currentLang][key];
-                    } else {
-                        element.textContent = translations[window.currentLang][key];
-                    }
+        /* =================================
+           2. DOM ELEMENTS
+        ================================= */
+
+        const langToggle =
+            document.getElementById("langToggle");
+
+        let mathJaxReady = false;
+
+        let mathJaxPending = false;
+
+
+        /* =================================
+           3. UPDATE CONTENT
+        ================================= */
+
+        function updateContent() {
+
+            const language =
+                window.currentLang === "en" ? "en" : "sr";
+
+            const dictionary =
+                translations[language];
+
+            document.documentElement.lang = language;
+
+            document.querySelectorAll("[data-key]").forEach(element => {
+
+                const key = element.dataset.key;
+
+                if (!Object.prototype.hasOwnProperty.call(dictionary, key)) {
+                    return;
                 }
+
+                element.textContent = dictionary[key];
+
             });
 
-            // Ažuriranje teksta na dugmetu za jezik
-            const langToggleBtn = document.getElementById('langToggle');
-            if (langToggleBtn) {
-                langToggleBtn.textContent = translations[window.currentLang].langButton;
+
+            // Update language button
+
+            langToggle.textContent = dictionary.langButton;
+
+            langToggle.setAttribute(
+                "aria-label",
+                dictionary.langLabel
+            );
+
+
+            // Refresh MathJax only when ready
+
+            if (mathJaxReady && window.MathJax) {
+
+                refreshMathJax();
+
             }
 
-            // Bezbedno osvežavanje MathJax formula nakon promene jezika
-            if (window.MathJax) {
-                setTimeout(() => {
-                    if (typeof MathJax.typesetPromise === 'function') {
-                        MathJax.typesetPromise().catch((err) => console.warn('MathJax warning:', err));
-                    }
-                }, 50);
-            }
         }
+
+
+        /* =================================
+           4. MATHJAX REFRESH
+        ================================= */
+
+        async function refreshMathJax() {
+
+            if (!window.MathJax || !mathJaxReady) {
+                return;
+            }
+
+            if (mathJaxPending) {
+                return;
+            }
+
+            mathJaxPending = true;
+
+            try {
+
+                window.MathJax.typesetClear();
+
+                await window.MathJax.typesetPromise();
+
+            } catch (error) {
+
+                console.warn(
+                    "MathJax rendering warning:",
+                    error
+                );
+
+            } finally {
+
+                mathJaxPending = false;
+
+            }
+
+        }
+
+
+        /* =================================
+           5. LANGUAGE SWITCH
+        ================================= */
 
         function toggleLanguage() {
-            window.currentLang = window.currentLang === 'sr' ? 'en' : 'sr';
-            localStorage.setItem('galisphere_lang', window.currentLang);
+
+            window.currentLang =
+                window.currentLang === "sr" ? "en" : "sr";
+
+            try {
+
+                localStorage.setItem(
+                    "galisphere_lang",
+                    window.currentLang
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "Language preference could not be saved:",
+                    error
+                );
+
+            }
+
             updateContent();
+
         }
 
-        // Inicijalizacija sadržaja pri učitavanju stranice
-        document.addEventListener('DOMContentLoaded', () => {
-            updateContent();
-        });
+
+        /* =================================
+           6. EVENT LISTENERS
+        ================================= */
+
+        langToggle.addEventListener(
+            "click",
+            toggleLanguage
+        );
+
+
+        /* =================================
+           7. INITIALIZATION
+        ================================= */
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                updateContent();
+
+            },
+            { once: true }
+        );
+
+
+        /* =================================
+           8. MATHJAX LOAD DETECTION
+        ================================= */
+
+        window.addEventListener(
+            "load",
+            async () => {
+
+                if (window.MathJax) {
+
+                    try {
+
+                        await window.MathJax.startup.promise;
+
+                        mathJaxReady = true;
+
+                        await refreshMathJax();
+
+                    } catch (error) {
+
+                        console.warn(
+                            "MathJax initialization failed:",
+                            error
+                        );
+
+                    }
+
+                }
+
+            },
+            { once: true }
+        );
+
     </script>
+
 </body>
 </html>
