@@ -1,37 +1,38 @@
 
+/* =========================================
+   GRAVITATIONAL SLINGSHOT
+   DESIGN SYSTEM
+========================================= */
+
 :root {
-    /* COLORS */
+    color-scheme: dark;
+
     --bg-color: #03030a;
     --panel-bg: rgba(10, 10, 30, 0.95);
-    --panel-bg-hover: rgba(0, 243, 255, 0.12);
+    --panel-hover: rgba(0, 243, 255, 0.12);
 
-    --border-color: #00f3ff;
-    --glow-color: rgba(0, 243, 255, 0.2);
+    --accent: #00f3ff;
+    --glow: rgba(0, 243, 255, 0.2);
     --glow-strong: rgba(0, 243, 255, 0.4);
 
-    --text-color: #ffffff;
-    --muted-text: #a0a0c0;
+    --text: #ffffff;
+    --muted: #b0b0cf;
 
-    /* TYPOGRAPHY */
-    --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-body: 'Segoe UI', Tahoma, sans-serif;
 
-    /* SPACING */
-    --spacing-xs: 4px;
-    --spacing-sm: 8px;
-    --spacing-md: 12px;
-    --spacing-lg: 20px;
+    --radius: 12px;
 
-    /* EFFECTS */
-    --border-radius: 12px;
     --transition-fast: 0.2s ease;
     --transition-normal: 0.3s ease;
 
     --shadow-glow:
-        0 0 10px var(--glow-color),
+        0 0 10px var(--glow),
         0 0 25px rgba(0, 243, 255, 0.08);
 }
 
-/* GLOBAL RESET */
+/* =========================================
+   GLOBAL RESET
+========================================= */
 
 *,
 *::before,
@@ -44,19 +45,22 @@
 html {
     width: 100%;
     min-height: 100%;
+
     scroll-behavior: smooth;
+
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
 
     padding: 55px 10px 15px;
 
@@ -64,14 +68,31 @@ body {
     overflow-y: auto;
 
     background-color: var(--bg-color);
-    color: var(--text-color);
+    color: var(--text);
 
     font-family: var(--font-body);
+
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
 
-/* MAIN CONTAINER */
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
 
 .container {
     position: relative;
@@ -87,7 +108,9 @@ body {
     margin: auto;
 }
 
-/* LANGUAGE BUTTON */
+/* =========================================
+   LANGUAGE BUTTON
+========================================= */
 
 .lang-btn {
     position: absolute;
@@ -99,16 +122,17 @@ body {
     align-items: center;
     justify-content: center;
 
+    min-height: 40px;
+
     padding: 7px 16px;
 
     background: var(--panel-bg);
-    color: var(--text-color);
+    color: var(--text);
 
-    border: 2px solid var(--border-color);
+    border: 2px solid var(--accent);
     border-radius: 8px;
 
-    font-family: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
 
     cursor: pointer;
@@ -124,29 +148,27 @@ body {
 }
 
 .lang-btn:hover {
-    background-color: var(--border-color);
+    background-color: var(--accent);
     color: #000;
 
     box-shadow:
         0 0 15px var(--glow-strong),
-        0 0 30px var(--glow-color);
+        0 0 30px var(--glow);
 
     transform: translateY(-2px);
 }
 
 .lang-btn:active {
-    transform: translateY(0) scale(0.97);
+    transform: scale(0.97);
 }
 
-.lang-btn:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 4px;
-}
-
-/* GAME CONTAINER */
+/* =========================================
+   GAME CONTAINER
+========================================= */
 
 #game-container {
     position: relative;
+    isolation: isolate;
 
     width: fit-content;
     max-width: 100%;
@@ -157,17 +179,17 @@ body {
 
     background: #020208;
 
-    border: 2px solid var(--border-color);
-    border-radius: var(--border-radius);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
 
     box-shadow:
-        0 0 15px var(--glow-color),
+        0 0 15px var(--glow),
         0 0 35px rgba(0, 243, 255, 0.08);
-
-    isolation: isolate;
 }
 
-/* GAME CANVAS */
+/* =========================================
+   GAME CANVAS
+========================================= */
 
 canvas {
     display: block;
@@ -185,7 +207,9 @@ canvas {
     image-rendering: auto;
 }
 
-/* GAME UI OVERLAY */
+/* =========================================
+   GAME UI OVERLAY
+========================================= */
 
 #ui-overlay {
     position: absolute;
@@ -196,33 +220,41 @@ canvas {
 
     display: flex;
     flex-direction: column;
-    gap: 6px;
 
-    font-size: 13px;
+    gap: 8px;
+
+    font-size: 0.875rem;
 
     pointer-events: none;
     user-select: none;
 }
 
-/* STATISTICS */
+/* =========================================
+   STATISTICS
+========================================= */
 
 .stat {
     padding: 7px 12px;
 
     background: var(--panel-bg);
 
-    border-left: 3px solid var(--border-color);
+    border-left: 3px solid var(--accent);
     border-radius: 6px;
 
-    color: var(--text-color);
+    color: var(--text);
 
-    box-shadow: 0 0 8px rgba(0, 243, 255, 0.08);
+    font-size: 0.875rem;
 
-    backdrop-filter: blur(8px);
+    box-shadow:
+        0 0 8px rgba(0, 243, 255, 0.08);
+
     -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
 }
 
-/* CONTROLS HINT */
+/* =========================================
+   CONTROLS HINT
+========================================= */
 
 #controls-hint {
     position: absolute;
@@ -235,20 +267,23 @@ canvas {
 
     padding-inline: 12px;
 
-    color: var(--muted-text);
+    color: var(--muted);
 
-    font-size: 12px;
+    font-size: 0.8rem;
     font-weight: 500;
 
     text-align: center;
     text-transform: uppercase;
+
     letter-spacing: 1.5px;
 
     pointer-events: none;
     user-select: none;
 }
 
-/* SCREEN SHAKE */
+/* =========================================
+   SCREEN SHAKE
+========================================= */
 
 @keyframes shake {
     0%, 100% {
@@ -276,7 +311,9 @@ canvas {
     animation: shake 0.25s ease-in-out;
 }
 
-/* TABLETS */
+/* =========================================
+   TABLETS
+========================================= */
 
 @media (max-width: 768px) {
 
@@ -285,16 +322,12 @@ canvas {
         padding: 48px 8px 10px;
     }
 
-    .container {
-        margin: auto;
-    }
-
     .lang-btn {
         top: -40px;
         right: 5px;
 
         padding: 6px 12px;
-        font-size: 12px;
+        font-size: 0.875rem;
     }
 
     #game-container {
@@ -311,23 +344,26 @@ canvas {
         top: 10px;
         left: 10px;
 
-        gap: 5px;
-        font-size: 11px;
+        gap: 6px;
+        font-size: 0.8rem;
     }
 
     .stat {
-        padding: 5px 8px;
+        padding: 6px 9px;
     }
 
     #controls-hint {
         bottom: 10px;
         padding-inline: 10px;
-        font-size: 10px;
+
+        font-size: 0.75rem;
         letter-spacing: 1px;
     }
 }
 
-/* SMALL PHONES */
+/* =========================================
+   SMALL PHONES
+========================================= */
 
 @media (max-width: 480px) {
 
@@ -337,8 +373,8 @@ canvas {
 
     #game-container {
         width: auto;
-        max-width: calc(100vw - 10px);
 
+        max-width: calc(100vw - 10px);
         max-height: calc(100dvh - 55px);
 
         border-width: 1px;
@@ -355,30 +391,33 @@ canvas {
         right: 5px;
 
         padding: 5px 10px;
-        font-size: 11px;
+        font-size: 0.8rem;
     }
 
     #ui-overlay {
         top: 7px;
         left: 7px;
 
-        gap: 4px;
-        font-size: 10px;
+        gap: 5px;
+        font-size: 0.75rem;
     }
 
     .stat {
-        padding: 4px 6px;
+        padding: 5px 7px;
         border-left-width: 2px;
     }
 
     #controls-hint {
         bottom: 7px;
-        font-size: 9px;
+
+        font-size: 0.75rem;
         letter-spacing: 0.7px;
     }
 }
 
-/* LANDSCAPE MOBILE */
+/* =========================================
+   LANDSCAPE MOBILE
+========================================= */
 
 @media (max-height: 500px) and (orientation: landscape) {
 
@@ -409,11 +448,25 @@ canvas {
     .lang-btn {
         top: -2px;
         right: 5px;
+
         transform: translateY(-100%);
     }
 }
 
-/* ACCESSIBILITY */
+/* =========================================
+   TOUCH DEVICES
+========================================= */
+
+@media (hover: none) {
+
+    .lang-btn:hover {
+        transform: none;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -427,11 +480,21 @@ canvas {
     }
 }
 
-/* TOUCH DEVICES */
+/* =========================================
+   HIGH CONTRAST
+========================================= */
 
-@media (hover: none) {
+@media (prefers-contrast: more) {
 
-    .lang-btn:hover {
-        transform: none;
+    :root {
+        --muted: #e0e0f0;
+    }
+
+    #game-container {
+        border-width: 3px;
+    }
+
+    .stat {
+        border-left-width: 4px;
     }
 }

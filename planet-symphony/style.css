@@ -1,128 +1,424 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400&display=swap');
+﻿
+/* =========================================
+   SYMPHONY OF THE SPHERES
+   DESIGN SYSTEM
+========================================= */
+
+:root {
+    color-scheme: dark;
+
+    --bg: #020205;
+    --panel: rgba(15, 15, 25, 0.9);
+
+    --accent: #8be9fd;
+    --accent-glow: rgba(139, 233, 253, 0.4);
+
+    --text: #ffffff;
+    --muted: #b0b0c8;
+
+    --font-body: 'Inter', sans-serif;
+    --font-title: 'Orbitron', sans-serif;
+
+    --radius: 12px;
+
+    --transition: 0.3s ease;
+}
+
+/* =========================================
+   RESET
+========================================= */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+
+    -webkit-text-size-adjust: 100%;
+}
 
 body {
-    margin: 0;
-    background-color: #020205;
-    color: #fff;
-    font-family: 'Inter', sans-serif;
+    position: relative;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     min-height: 100vh;
-    overflow-x: hidden;
-    position: relative;
+    min-height: 100dvh;
+
     padding: 20px;
-    box-sizing: border-box;
+
+    overflow-x: hidden;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: var(--font-body);
 }
 
-/* Jezički prekidač - prilagođen da se ne sudara sa sadržajem na malim ekranima */
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+/* =========================================
+   LANGUAGE SWITCHER
+========================================= */
+
 .lang-switcher {
     position: absolute;
     top: 20px;
     right: 20px;
+
     z-index: 20;
 }
 
-/* Zajednički stilovi za dugmiće */
-.btn-lang, button.action-btn {
+.btn-lang,
+button.action-btn {
     background: transparent;
-    color: #8be9fd;
-    border: 1px solid #8be9fd;
-    font-family: 'Orbitron', sans-serif;
+    color: var(--accent);
+
+    border: 1px solid var(--accent);
+
+    font-family: var(--font-title);
     font-weight: 600;
+
     cursor: pointer;
-    transition: all 0.3s ease;
+
+    transition: var(--transition);
 }
 
 .btn-lang {
+    min-height: 40px;
+
     padding: 6px 14px;
-    font-size: 0.7rem;
-    border-radius: 12px;
-    box-shadow: 0 0 10px rgba(139, 233, 253, 0.2);
+
+    border-radius: var(--radius);
+
+    font-size: 0.8rem;
+
+    box-shadow:
+        0 0 10px rgba(139, 233, 253, 0.2);
 }
 
-.btn-lang:hover, button.action-btn:hover {
-    background: #8be9fd;
+.btn-lang:hover,
+button.action-btn:hover {
+    background: var(--accent);
     color: #020205;
-    box-shadow: 0 0 15px rgba(139, 233, 253, 0.6);
+
+    box-shadow:
+        0 0 15px var(--accent-glow);
 }
+
+/* =========================================
+   HEADER
+========================================= */
 
 h1 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1.2rem;
+    margin: 0 0 5px;
+
+    color: var(--accent);
+
+    font-family: var(--font-title);
+    font-size: clamp(1rem, 4vw, 1.3rem);
+
     letter-spacing: 2px;
-    margin: 0 0 5px 0;
-    text-transform: uppercase;
-    color: #8be9fd;
-    text-shadow: 0 0 10px rgba(139, 233, 253, 0.4);
     text-align: center;
+    text-transform: uppercase;
+
+    text-shadow:
+        0 0 10px rgba(139, 233, 253, 0.4);
 }
 
 p {
-    font-size: 0.75rem;
-    color: #a0a0c0;
-    margin: 0 0 15px 0;
+    margin: 0 0 15px;
+
+    color: var(--muted);
+
+    font-size: 0.875rem;
     letter-spacing: 1px;
+
     text-align: center;
 }
 
+/* =========================================
+   CANVAS CONTAINER
+========================================= */
+
 .canvas-container {
     position: relative;
-    width: 100%;
-    max-width: 480px;
-    height: 480px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle, #080816 0%, #010103 100%);
-    border-radius: 50%;
-    box-shadow: 0 0 40px rgba(139, 233, 253, 0.1);
-    border: 1px solid rgba(139, 233, 253, 0.15);
+
+    width: min(480px, 100%);
+    aspect-ratio: 1;
+
     flex-shrink: 0;
+
+    background:
+        radial-gradient(
+            circle,
+            #080816 0%,
+            #010103 100%
+        );
+
+    border: 1px solid rgba(139, 233, 253, 0.15);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 40px rgba(139, 233, 253, 0.1);
+
+    overflow: hidden;
 }
+
+/* =========================================
+   CANVAS
+========================================= */
 
 canvas {
-    cursor: pointer;
-    border-radius: 50%;
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
     max-width: 100%;
-    height: auto;
+
+    border-radius: 50%;
+
+    cursor: pointer;
+    touch-action: manipulation;
 }
+
+/* =========================================
+   CONTROLS
+========================================= */
 
 .controls {
-    margin-top: 15px;
     display: flex;
-    gap: 10px;
-    background: rgba(15, 15, 25, 0.8);
-    padding: 8px 15px;
-    border-radius: 20px;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    flex-wrap: wrap;
     justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin-top: 15px;
+    padding: 10px 15px;
+
+    background: var(--panel);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
 button.action-btn {
+    min-height: 42px;
+
     padding: 8px 16px;
+
     border-radius: 15px;
-    font-size: 0.7rem;
+
+    font-size: 0.8rem;
     letter-spacing: 1px;
 }
 
-/* Medija upit za manje telefone (ispod 480px širine) */
-@media (max-width: 480px) {
-    .canvas-container {
-        width: 320px;
-        height: 320px;
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 20px 15px;
     }
-    
+
+    .canvas-container {
+        width: min(440px, 100%);
+    }
+
+    .lang-switcher {
+        top: 15px;
+        right: 15px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    body {
+        justify-content: flex-start;
+
+        padding: 70px 12px 20px;
+    }
+
+    .canvas-container {
+        width: min(360px, 100%);
+    }
+
     .lang-switcher {
         top: 10px;
         right: 10px;
     }
-    
+
     h1 {
+        padding: 0 40px;
         font-size: 1rem;
-        padding: 0 40px; /* Da tekst ne ide ispod dugmeta za jezik */
+    }
+
+    p {
+        font-size: 0.875rem;
+    }
+
+    .controls {
+        width: 100%;
+        gap: 8px;
+
+        padding: 10px;
+    }
+
+    button.action-btn {
+        flex: 1 1 auto;
+
+        min-width: 110px;
+        min-height: 44px;
+
+        padding: 9px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+/* =========================================
+   EXTRA SMALL DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+
+    body {
+        padding-inline: 8px;
+    }
+
+    .canvas-container {
+        width: 100%;
+    }
+
+    .controls {
+        gap: 6px;
+    }
+
+    button.action-btn {
+        min-width: 100px;
+        padding-inline: 8px;
+    }
+}
+
+/* =========================================
+   LANDSCAPE
+========================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+    body {
+        justify-content: flex-start;
+
+        padding: 10px;
+    }
+
+    .canvas-container {
+        width: min(65vh, 420px);
+    }
+
+    .controls {
+        margin-top: 8px;
+    }
+
+    .lang-switcher {
+        top: 8px;
+        right: 8px;
+    }
+}
+
+/* =========================================
+   TOUCH DEVICES
+========================================= */
+
+@media (hover: none) {
+
+    .btn-lang:hover,
+    button.action-btn:hover {
+        background: transparent;
+        color: var(--accent);
+        box-shadow: none;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =========================================
+   HIGH CONTRAST
+========================================= */
+
+@media (prefers-contrast: more) {
+
+    :root {
+        --muted: #e0e0e0;
+        --accent: #a8f1ff;
+    }
+
+    .canvas-container,
+    .controls {
+        border-width: 2px;
+    }
+
+    button.action-btn,
+    .btn-lang {
+        border-width: 2px;
+    }
+}
+
+/* =========================================
+   BACKDROP FALLBACK
+========================================= */
+
+@supports not (backdrop-filter: blur(10px)) {
+
+    .controls {
+        background: rgba(15, 15, 25, 0.98);
     }
 }

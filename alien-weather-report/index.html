@@ -22,14 +22,21 @@
 
   <main class="container">
 
-    <header class="top-header">
+  <header class="top-header">
+      <h1 class="main-title">
+          Alien Weather Report
+      </h1>
 
       <div class="header-controls">
-        <button class="control-btn" id="langToggle">
-          🌐 EN
-        </button>
+          <button
+              class="control-btn"
+              id="langToggle"
+              type="button"
+          >
+              🌐 EN
+          </button>
       </div>
-    </header>
+  </header>
 
     <section class="planet-section">
       <div class="section-heading">
@@ -40,42 +47,42 @@
 
       <div class="planet-list" id="planetList">
 
-        <button class="planet-button" data-planet="merkur" aria-label="Merkur">
+        <button class="planet-button" type="button" data-planet="merkur">
           <span class="planet mercury"></span>
           <span>MERKUR</span>
         </button>
 
-        <button class="planet-button" data-planet="venera" aria-label="Venera">
+        <button class="planet-button" type="button" data-planet="venera">
           <span class="planet venus"></span>
           <span>VENERA</span>
         </button>
 
-        <button class="planet-button" data-planet="zemlja" aria-label="Zemlja">
+        <button class="planet-button" type="button" data-planet="zemlja">
           <span class="planet earth"></span>
           <span>ZEMLJA</span>
         </button>
 
-        <button class="planet-button" data-planet="mars" aria-label="Mars">
+        <button class="planet-button" type="button" data-planet="mars">
           <span class="planet mars"></span>
           <span>MARS</span>
         </button>
 
-        <button class="planet-button" data-planet="jupiter" aria-label="Jupiter">
+        <button class="planet-button" type="button" data-planet="jupiter">
           <span class="planet jupiter"></span>
           <span>JUPITER</span>
         </button>
 
-        <button class="planet-button" data-planet="saturn" aria-label="Saturn">
+        <button class="planet-button" type="button" data-planet="saturn">
           <span class="planet saturn"></span>
           <span>SATURN</span>
         </button>
 
-        <button class="planet-button" data-planet="uran" aria-label="Uran">
+        <button class="planet-button" type="button" data-planet="uran">
           <span class="planet uranus"></span>
           <span>URAN</span>
         </button>
 
-        <button class="planet-button" data-planet="neptun" aria-label="Neptun">
+        <button class="planet-button" type="button" data-planet="neptun">
           <span class="planet neptune"></span>
           <span>NEPTUN</span>
         </button>
@@ -181,8 +188,6 @@
     </section>
 
   </main>
-
-  <audio id="planetAudio" preload="none"></audio>
 
 </body>
 </html>
