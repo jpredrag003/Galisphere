@@ -25,36 +25,303 @@ document.addEventListener("DOMContentLoaded", () => {
     speakButton: $("speakButton"),
     stopButton: $("stopButton"),
 
-    stars: $("stars")
+    stars: $("stars"),
+    planetAudio: $("planetAudio"),
+
+    musicToggle: $("musicToggle"),
+    musicVolume: $("musicVolume"),
+    musicVolumeValue: $("musicVolumeValue"),
+    musicHeading: $("musicHeading"),
+    musicVolumeLabel: $("musicVolumeLabel"),
+    audioStatus: $("audioStatus")
   };
 
-  for (const [key, element] of Object.entries(elements)) {
-    if (!element) {
+  // PROVERA OBAVEZNIH ELEMENATA
+
+  const requiredElements = [
+    "planetList",
+    "welcomeView",
+    "weatherView",
+    "planetName",
+    "temperature",
+    "atmosphere",
+    "wind",
+    "planetType",
+    "danger",
+    "reportText",
+    "langToggle",
+    "refreshButton",
+    "speakButton",
+    "stopButton",
+    "stars",
+    "planetAudio"
+  ];
+
+  for (const key of requiredElements) {
+    if (!elements[key]) {
       console.error("Nedostaje HTML element:", key);
       return;
     }
   }
 
   // =====================================
+  // JEZIK GALISPHERE PORTALA
+  // =====================================
+
+  function getSavedLanguage() {
+    try {
+      const saved = localStorage.getItem("galisphere_lang");
+
+      return saved === "en" ? "en" : "sr";
+
+    } catch (error) {
+      console.warn("LocalStorage nije dostupan:", error);
+      return "sr";
+    }
+  }
+
+  function saveLanguage(lang) {
+    try {
+      localStorage.setItem("galisphere_lang", lang);
+    } catch (error) {
+      console.warn("Jezik nije moguće sačuvati:", error);
+    }
+  }
+
+  let currentLang = getSavedLanguage();
+
+  document.documentElement.lang = currentLang;
+
+  // =====================================
   // STANJE APLIKACIJE
   // =====================================
 
-  let currentLang = "sr";
   let activePlanet = null;
   let currentReport = "";
-  let lastReportIndex = -1;
+
+  let lastReportIndexes = {};
+
+  let availableVoices = [];
+
+  let currentAudioPlanet = null;
+
+  let currentUtterance = null;
+
+  let musicEnabled = true;
+  let musicVolume = 0.25;
 
   // =====================================
   // AUDIO SISTEM
   // =====================================
 
-  const planetAudio = new Audio();
+  const planetAudio = elements.planetAudio;
 
-  planetAudio.volume = 0.25;
+  planetAudio.volume = musicVolume;
   planetAudio.loop = true;
   planetAudio.preload = "auto";
 
-  let currentAudioPlanet = null;
+  // =====================================
+  // AUDIO STATUS
+  // =====================================
+
+  function showAudioStatus(message) {
+    if (!elements.audioStatus) return;
+
+    elements.audioStatus.textContent = message;
+    elements.audioStatus.hidden = false;
+  }
+
+  function hideAudioStatus() {
+    if (!elements.audioStatus) return;
+
+    elements.audioStatus.textContent = "";
+    elements.audioStatus.hidden = true;
+  }
+
+  // =====================================
+  // ZAUSTAVLJANJE MUZIKE
+  // =====================================
+
+  function stopPlanetMusic() {
+
+    planetAudio.pause();
+
+    planetAudio.currentTime = 0;
+
+    currentAudioPlanet = null;
+  }
+
+  // =====================================
+  // POKRETANJE MUZIKE
+  // =====================================
+
+  async function playPlanetMusic(planetKey) {
+
+    const planet = planets[planetKey];
+
+    if (!musicEnabled) {
+      stopPlanetMusic();
+      return;
+    }
+
+    if (!planet || !planet.audio) {
+      stopPlanetMusic();
+      return;
+    }
+
+    if (
+      currentAudioPlanet === planetKey &&
+      !planetAudio.paused
+    ) {
+      return;
+    }
+
+    stopPlanetMusic();
+
+    currentAudioPlanet = planetKey;
+
+    hideAudioStatus();
+
+    planetAudio.src = planet.audio;
+
+    planetAudio.load();
+
+    try {
+
+      await planetAudio.play();
+
+      currentAudioPlanet = planetKey;
+
+      hideAudioStatus();
+
+    } catch (error) {
+
+      console.warn("Audio nije pokrenut:", error);
+
+      currentAudioPlanet = null;
+
+      if (error.name === "NotAllowedError") {
+
+        showAudioStatus(
+          currentLang === "sr"
+            ? "Pregledač je blokirao reprodukciju. Klikni na dugme za uključivanje muzike."
+            : "The browser blocked playback. Click the music button to enable audio."
+        );
+
+      } else {
+
+        showAudioStatus(
+          currentLang === "sr"
+            ? "Muzički fajl nije pronađen ili nije moguće reprodukovati: " + planet.audio
+            : "Music file not found or cannot be played: " + planet.audio
+        );
+      }
+    }
+  }
+
+  function changePlanetMusic(planetKey) {
+    playPlanetMusic(planetKey);
+  }
+
+  // =====================================
+  // AUDIO GREŠKE
+  // =====================================
+
+  planetAudio.addEventListener("error", () => {
+
+    currentAudioPlanet = null;
+
+    showAudioStatus(
+      currentLang === "sr"
+        ? "Greška: MP3 fajl nije dostupan. Proveri folder jingle i nazive fajlova."
+        : "Error: MP3 file unavailable. Check the jingle folder and file names."
+    );
+
+  });
+
+  // =====================================
+  // KONTROLA MUZIKE
+  // =====================================
+
+  function updateMusicButton() {
+
+    if (!elements.musicToggle) return;
+
+    elements.musicToggle.setAttribute(
+      "aria-pressed",
+      String(musicEnabled)
+    );
+
+    elements.musicToggle.textContent =
+      currentLang === "sr"
+        ? musicEnabled
+          ? "🎵 MUZIKA: UKLJUČENA"
+          : "🔇 MUZIKA: ISKLJUČENA"
+        : musicEnabled
+          ? "🎵 MUSIC: ON"
+          : "🔇 MUSIC: OFF";
+  }
+
+  function updateMusicVolume() {
+
+    if (!elements.musicVolume) return;
+
+    const value = Number(elements.musicVolume.value);
+
+    musicVolume = Math.max(0, Math.min(100, value)) / 100;
+
+    planetAudio.volume = currentUtterance
+      ? musicVolume * 0.3
+      : musicVolume;
+
+    if (elements.musicVolumeValue) {
+      elements.musicVolumeValue.textContent =
+        value + "%";
+    }
+
+    if (value === 0) {
+      planetAudio.volume = 0;
+    }
+  }
+
+  function toggleMusic() {
+
+    musicEnabled = !musicEnabled;
+
+    updateMusicButton();
+
+    if (!musicEnabled) {
+
+      stopPlanetMusic();
+
+      hideAudioStatus();
+
+      return;
+    }
+
+    if (activePlanet) {
+      playPlanetMusic(activePlanet);
+    }
+  }
+
+  if (elements.musicToggle) {
+    elements.musicToggle.addEventListener(
+      "click",
+      toggleMusic
+    );
+  }
+
+  if (elements.musicVolume) {
+
+    elements.musicVolume.addEventListener(
+      "input",
+      updateMusicVolume
+    );
+  }
+
+  updateMusicButton();
+  updateMusicVolume();
+
 
   // =====================================
   // PODACI O PLANETAMA
@@ -360,14 +627,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
   };
 
+
+  // =====================================
+  // NAZIVI PLANETA
+  // =====================================
+
+  const planetNames = {
+
+    sr: {
+      merkur: "MERKUR",
+      venera: "VENERA",
+      zemlja: "ZEMLJA",
+      mars: "MARS",
+      jupiter: "JUPITER",
+      saturn: "SATURN",
+      uran: "URAN",
+      neptun: "NEPTUN"
+    },
+
+    en: {
+      merkur: "MERCURY",
+      venera: "VENUS",
+      zemlja: "EARTH",
+      mars: "MARS",
+      jupiter: "JUPITER",
+      saturn: "SATURN",
+      uran: "URANUS",
+      neptun: "NEPTUNE"
+    }
+  };
+
   // =====================================
   // PREVODI INTERFEJSA
   // =====================================
 
   const translations = {
+
     sr: {
       heading: "IZABERI PLANETU",
-      welcomeTitle: "DOBRODOŠLI NA INTERGALAKTIČKI RADAR!",
       welcomeText: "Izaberi planetu i proveri da li ti treba skafander, krema za sunčanje ili svemirski brod.",
       footer: "↓ IZABERI PLANETU DA ZAPOČNEŠ MISIJU ↓",
       atmosphere: "ATMOSFERA",
@@ -378,12 +675,13 @@ document.addEventListener("DOMContentLoaded", () => {
       refresh: "🎲 NOVA LUDA VEST",
       speak: "🔊 POKRENI GLAS VODITELJA",
       stop: "⏹ ZAUSTAVI",
-      lang: "🌐 EN"
+      lang: "🌐 EN",
+      musicHeading: "AUDIO SISTEM",
+      musicVolume: "JAČINA MUZIKE"
     },
 
     en: {
       heading: "CHOOSE A PLANET",
-      welcomeTitle: "WELCOME TO THE INTERGALACTIC RADAR!",
       welcomeText: "Choose a planet and discover whether you need a spacesuit, sunscreen or a spaceship.",
       footer: "↓ CHOOSE A PLANET TO START YOUR MISSION ↓",
       atmosphere: "ATMOSPHERE",
@@ -394,174 +692,136 @@ document.addEventListener("DOMContentLoaded", () => {
       refresh: "🎲 NEW CRAZY REPORT",
       speak: "🔊 START HOST VOICE",
       stop: "⏹ STOP",
-      lang: "🌐 SR"
+      lang: "🌐 SR",
+      musicHeading: "AUDIO SYSTEM",
+      musicVolume: "MUSIC VOLUME"
     }
+
   };
+
+  // =====================================
+  // PREVOD MENIJA PLANETA
+  // =====================================
+
+  function updatePlanetMenuLanguage() {
+
+    elements.planetList
+      .querySelectorAll(".planet-button")
+      .forEach(button => {
+
+        const key = button.dataset.planet;
+
+        const name = button.querySelector(
+          "span:last-child"
+        );
+
+        if (name && planetNames[currentLang][key]) {
+          name.textContent = planetNames[currentLang][key];
+        }
+
+      });
+  }
+
+  // =====================================
+  // WELCOME NASLOV
+  // =====================================
+
+  function updateWelcomeTitle() {
+
+    const title = $("welcomeTitle");
+
+    if (!title) return;
+
+    const highlight = title.querySelector("span");
+
+    if (!highlight) return;
+
+    const textNode = Array.from(
+      title.childNodes
+    ).find(node =>
+      node.nodeType === Node.TEXT_NODE &&
+      node.textContent.trim() !== ""
+    );
+
+    if (!textNode) return;
+
+    if (currentLang === "sr") {
+
+      textNode.textContent = "DOBRODOŠLI NA";
+
+      highlight.textContent =
+        "INTERGALAKTIČKI RADAR!";
+
+    } else {
+
+      textNode.textContent = "WELCOME TO";
+
+      highlight.textContent =
+        "THE INTERGALACTIC RADAR!";
+    }
+  }
 
   // =====================================
   // ZVEZDANO NEBO
   // =====================================
 
-  for (let i = 0; i < 100; i++) {
-    const star = document.createElement("span");
+  function createStars() {
 
-    star.className = "star";
-    star.style.left = Math.random() * 100 + "%";
-    star.style.top = Math.random() * 100 + "%";
-    star.style.opacity = Math.random();
-    star.style.animationDelay = Math.random() * 4 + "s";
+    elements.stars.replaceChildren();
 
-    elements.stars.appendChild(star);
+    for (let i = 0; i < 100; i++) {
+
+      const star = document.createElement("span");
+
+      star.className = "star";
+
+      star.style.left = Math.random() * 100 + "%";
+
+      star.style.top = Math.random() * 100 + "%";
+
+      star.style.opacity = Math.random();
+
+      star.style.animationDelay =
+        Math.random() * 4 + "s";
+
+      elements.stars.appendChild(star);
+    }
   }
+
+  createStars();
 
   // =====================================
   // NASUMIČNE VESTI
   // =====================================
 
   function getRandomReport(planet, lang) {
+
     const reports = planets[planet].data[lang].reports;
 
     let index;
 
     do {
-      index = Math.floor(Math.random() * reports.length);
+
+      index = Math.floor(
+        Math.random() * reports.length
+      );
+
     } while (
       reports.length > 1 &&
-      index === lastReportIndex
+      index === lastReportIndexes[planet]
     );
 
-    lastReportIndex = index;
+    lastReportIndexes[planet] = index;
 
     return reports[index];
   }
 
   // =====================================
-  // AUTOMATSKA MUZIKA
-  // =====================================
-
-  function stopPlanetMusic() {
-    planetAudio.pause();
-    planetAudio.currentTime = 0;
-    currentAudioPlanet = null;
-  }
-
-  function playPlanetMusic(planetKey) {
-    const planet = planets[planetKey];
-
-    if (!planet || !planet.audio) {
-      stopPlanetMusic();
-      return;
-    }
-
-    if (
-      currentAudioPlanet === planetKey &&
-      !planetAudio.paused
-    ) {
-      return;
-    }
-
-    stopPlanetMusic();
-
-    currentAudioPlanet = planetKey;
-    planetAudio.src = planet.audio;
-    planetAudio.load();
-
-    planetAudio.play().catch(error => {
-      console.error(
-        "Ne mogu da pokrenem jingle:",
-        planet.audio,
-        error
-      );
-
-      currentAudioPlanet = null;
-    });
-  }
-
-  function changePlanetMusic(planetKey) {
-    playPlanetMusic(planetKey);
-  }
-
-  planetAudio.addEventListener("error", () => {
-    console.error(
-      "GREŠKA: Proveri MP3 fajl:",
-      planetAudio.src,
-      planetAudio.error
-    );
-  });
-
-  // =====================================
-  // GOVOR VODITELJA
-  // =====================================
-
-  function stopSpeech() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-
-    if (!planetAudio.paused) {
-      planetAudio.volume = 0.25;
-    }
-  }
-
-  function speakReport() {
-    if (!currentReport) return;
-
-    if (!("speechSynthesis" in window)) {
-      console.warn(
-        "Pregledač ne podržava govornu sintezu."
-      );
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(
-      currentReport
-    );
-
-    utterance.pitch = 0.8;
-    utterance.rate = 1;
-    utterance.volume = 1;
-
-    utterance.lang =
-      currentLang === "sr" ? "sr-RS" : "en-US";
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const voice = voices.find(v =>
-      currentLang === "sr"
-        ? /^(sr|hr|bs)/i.test(v.lang)
-        : /^en/i.test(v.lang)
-    );
-
-    if (voice) {
-      utterance.voice = voice;
-    }
-
-    if (!planetAudio.paused) {
-      planetAudio.volume = 0.08;
-    }
-
-    utterance.onend = () => {
-      if (!planetAudio.paused) {
-        planetAudio.volume = 0.25;
-      }
-    };
-
-    utterance.onerror = () => {
-      if (!planetAudio.paused) {
-        planetAudio.volume = 0.25;
-      }
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // =====================================
-  // NOVA VEST
+  // PROMENA VESTI
   // =====================================
 
   function refreshReport() {
+
     if (!activePlanet) return;
 
     currentReport = getRandomReport(
@@ -575,22 +835,242 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
+  // GOVOR VODITELJA
+  // =====================================
+
+  function loadVoices() {
+
+    if (!("speechSynthesis" in window)) return;
+
+    availableVoices =
+      window.speechSynthesis.getVoices();
+  }
+
+  if ("speechSynthesis" in window) {
+
+    loadVoices();
+
+    window.speechSynthesis.addEventListener(
+      "voiceschanged",
+      loadVoices
+    );
+  }
+
+  // =====================================
+  // ZAUSTAVLJANJE GOVORA
+  // =====================================
+
+  function stopSpeech() {
+
+    if ("speechSynthesis" in window) {
+
+      window.speechSynthesis.cancel();
+    }
+
+    currentUtterance = null;
+
+    planetAudio.volume = musicEnabled
+      ? musicVolume
+      : 0;
+  }
+
+  // =====================================
+  // POKRETANJE GOVORA
+  // =====================================
+
+  function speakReport() {
+
+    if (!currentReport) return;
+
+    if (!("speechSynthesis" in window)) {
+
+      showAudioStatus(
+        currentLang === "sr"
+          ? "Vaš pregledač ne podržava govornu sintezu."
+          : "Your browser does not support speech synthesis."
+      );
+
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(
+      currentReport
+    );
+
+    currentUtterance = utterance;
+
+    utterance.pitch = 0.8;
+    utterance.rate = 1;
+    utterance.volume = 1;
+
+    utterance.lang =
+      currentLang === "sr"
+        ? "sr-RS"
+        : "en-US";
+
+    const voice = availableVoices.find(v =>
+
+      currentLang === "sr"
+        ? /^(sr|hr|bs)/i.test(v.lang)
+        : /^en/i.test(v.lang)
+
+    );
+
+    if (voice) {
+      utterance.voice = voice;
+    }
+
+    // SMANJENJE MUZIKE TOKOM GOVORA
+
+    if (musicEnabled && !planetAudio.paused) {
+
+      planetAudio.volume = musicVolume * 0.3;
+    }
+
+    // POVRATAK JAČINE NAKON GOVORA
+
+    function restoreMusicVolume() {
+
+      if (currentUtterance !== utterance) return;
+
+      currentUtterance = null;
+
+      planetAudio.volume = musicEnabled
+        ? musicVolume
+        : 0;
+    }
+
+    utterance.onend = restoreMusicVolume;
+
+    utterance.onerror = restoreMusicVolume;
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // =====================================
+  // PROMENA JEZIKA INTERFEJSA
+  // =====================================
+
+  function updateInterfaceLanguage() {
+
+    const t = translations[currentLang];
+
+    document.documentElement.lang = currentLang;
+
+    $("planet-heading").textContent = t.heading;
+
+    updatePlanetMenuLanguage();
+
+    updateWelcomeTitle();
+
+    $("welcomeText").textContent = t.welcomeText;
+
+    $("welcomeFooter").textContent = t.footer;
+
+    $("atmosphereLabel").textContent = t.atmosphere;
+
+    $("windLabel").textContent = t.wind;
+
+    $("distanceLabel").textContent = t.type;
+
+    $("dangerLabel").textContent = t.danger;
+
+    $("reportTitle").textContent = t.report;
+
+    elements.refreshButton.textContent = t.refresh;
+
+    elements.speakButton.textContent = t.speak;
+
+    elements.stopButton.textContent = t.stop;
+
+    elements.langToggle.textContent = t.lang;
+
+    if (elements.musicHeading) {
+      elements.musicHeading.textContent = t.musicHeading;
+    }
+
+    if (elements.musicVolumeLabel) {
+      elements.musicVolumeLabel.textContent = t.musicVolume;
+    }
+
+    updateMusicButton();
+
+    updateMusicVolume();
+
+    // AŽURIRANJE AKTIVNE PLANETE
+
+    if (activePlanet) {
+
+      const data = planets[activePlanet].data[currentLang];
+
+      elements.planetName.textContent = data.name;
+
+      elements.temperature.textContent = data.temp;
+
+      elements.atmosphere.textContent = data.atmosphere;
+
+      elements.wind.textContent = data.wind;
+
+      elements.planetType.textContent = data.type;
+
+      elements.danger.textContent = data.danger;
+
+      // ZADRŽAVANJE ISTOG INDEKSA VESTI
+
+      const index = lastReportIndexes[activePlanet];
+
+      if (index !== undefined) {
+
+        currentReport = data.reports[index];
+
+        elements.reportText.textContent = currentReport;
+      }
+    }
+  }
+
+  // =====================================
+  // PROMENA JEZIKA
+  // =====================================
+
+  function toggleLanguage() {
+
+    stopSpeech();
+
+    currentLang =
+      currentLang === "sr" ? "en" : "sr";
+
+    saveLanguage(currentLang);
+
+    updateInterfaceLanguage();
+  }
+
+
+  // =====================================
   // IZBOR PLANETE
   // =====================================
 
   function selectPlanet(key) {
+
     const planet = planets[key];
 
-    if (!planet) return;
+    if (!planet) {
+
+      console.error("Planeta ne postoji:", key);
+
+      return;
+    }
 
     stopSpeech();
 
     activePlanet = key;
-    lastReportIndex = -1;
 
     const data = planet.data[currentLang];
 
-    // PROMENA CSS POZADINE PLANETE
+    // =====================================
+    // PROMENA POZADINE
+    // =====================================
 
     document.body.classList.remove(
       "bg-merkur",
@@ -605,7 +1085,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.body.classList.add("bg-" + key);
 
-    // PROMENA BOJA INTERFEJSA
+    // =====================================
+    // PROMENA BOJA
+    // =====================================
 
     document.documentElement.style.setProperty(
       "--accent",
@@ -622,11 +1104,14 @@ document.addEventListener("DOMContentLoaded", () => {
       planet.glow
     );
 
+    // =====================================
     // OZNAČAVANJE IZABRANE PLANETE
+    // =====================================
 
     elements.planetList
       .querySelectorAll(".planet-button")
       .forEach(button => {
+
         const selected =
           button.dataset.planet === key;
 
@@ -641,54 +1126,39 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       });
 
-    // PRIKAZ VREMENSKOG IZVEŠTAJA
+    // =====================================
+    // PRIKAZ VREMENSKE PROGNOZE
+    // =====================================
 
     elements.welcomeView.hidden = true;
+
     elements.weatherView.hidden = false;
 
     elements.planetName.textContent = data.name;
+
     elements.temperature.textContent = data.temp;
+
     elements.atmosphere.textContent = data.atmosphere;
+
     elements.wind.textContent = data.wind;
+
     elements.planetType.textContent = data.type;
+
     elements.danger.textContent = data.danger;
+
+    // =====================================
+    // NOVA VEST
+    // =====================================
 
     refreshReport();
 
-    // POKRETANJE MUZIKE
+    // =====================================
+    // MUZIKA PLANETE
+    // =====================================
 
     changePlanetMusic(key);
-  }
 
-  // =====================================
-  // PROMENA JEZIKA
-  // =====================================
-
-  function toggleLanguage() {
-    currentLang =
-      currentLang === "sr" ? "en" : "sr";
-
-    const t = translations[currentLang];
-
-    $("planet-heading").textContent = t.heading;
-    $("welcomeTitle").textContent = t.welcomeTitle;
-    $("welcomeText").textContent = t.welcomeText;
-    $("welcomeFooter").textContent = t.footer;
-
-    $("atmosphereLabel").textContent = t.atmosphere;
-    $("windLabel").textContent = t.wind;
-    $("distanceLabel").textContent = t.type;
-    $("dangerLabel").textContent = t.danger;
-    $("reportTitle").textContent = t.report;
-
-    elements.refreshButton.textContent = t.refresh;
-    elements.speakButton.textContent = t.speak;
-    elements.stopButton.textContent = t.stop;
-    elements.langToggle.textContent = t.lang;
-
-    if (activePlanet) {
-      selectPlanet(activePlanet);
-    }
+    console.log("Izabrana planeta:", key);
   }
 
   // =====================================
@@ -698,11 +1168,17 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.planetList.addEventListener(
     "click",
     event => {
+
       const button = event.target.closest(
         ".planet-button"
       );
 
-      if (!button) return;
+      if (
+        !button ||
+        !elements.planetList.contains(button)
+      ) {
+        return;
+      }
 
       const planetKey = button.dataset.planet;
 
@@ -711,7 +1187,7 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   // =====================================
-  // DOGAĐAJI NA DUGMADIMA
+  // DUGME ZA PROMENU JEZIKA
   // =====================================
 
   elements.langToggle.addEventListener(
@@ -719,15 +1195,27 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleLanguage
   );
 
+  // =====================================
+  // DUGME ZA NOVU VEST
+  // =====================================
+
   elements.refreshButton.addEventListener(
     "click",
     refreshReport
   );
 
+  // =====================================
+  // DUGME ZA GOVOR
+  // =====================================
+
   elements.speakButton.addEventListener(
     "click",
     speakReport
   );
+
+  // =====================================
+  // DUGME ZA ZAUSTAVLJANJE
+  // =====================================
 
   elements.stopButton.addEventListener(
     "click",
@@ -735,44 +1223,43 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   // =====================================
-  // PROMENA TABA / VIDŽETA
+  // PROMENA TABA
   // =====================================
 
-  
-  // =====================================
-  // MUZIKA NASTAVLJA DA SVIRA U POZADINI
-  // =====================================
+  document.addEventListener(
+    "visibilitychange",
+    () => {
 
-  document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
 
-    if (document.hidden) {
-
-      // Zaustavi samo glas voditelja
-      stopSpeech();
-
-      // NE ZAUSTAVLJAJ MUZIKU!
-      // NE RESTARTUJ AUDIO!
-
+        stopSpeech();
+      }
     }
+  );
 
-  });
+  // =====================================
+  // INICIJALIZACIJA MUZIKE
+  // =====================================
 
-  // Dodatna zaštita od slučajnog resetovanja
-  window.addEventListener("pagehide", () => {
-    // Ne diramo planetAudio
-  });
+  if (elements.musicVolume) {
 
-  window.addEventListener("pageshow", () => {
-    // Ne pokrećemo ponovo muziku
-    // Ona nastavlja da svira gde je stala
-  });
+    elements.musicVolume.value = 25;
+  }
 
+  musicVolume = 0.25;
+
+  musicEnabled = true;
+
+  updateMusicButton();
+
+  updateMusicVolume();
 
   // =====================================
   // POČETNO STANJE
   // =====================================
 
   elements.weatherView.hidden = true;
+
   elements.welcomeView.hidden = false;
 
   document.body.classList.remove(
@@ -786,8 +1273,26 @@ document.addEventListener("DOMContentLoaded", () => {
     "bg-neptun"
   );
 
+  // =====================================
+  // PRIMENA JEZIKA SA GALISPHERE PORTALA
+  // =====================================
+
+  updateInterfaceLanguage();
+
+  // =====================================
+  // ZAVRŠNA PORUKA
+  // =====================================
+
   console.log(
     "ALIEN WEATHER REPORT - SISTEM USPEŠNO POKRENUT!"
   );
 
+  console.log(
+    "Aktivni jezik:",
+    currentLang
+  );
+
 });
+
+
+

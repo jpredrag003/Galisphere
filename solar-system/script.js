@@ -8,6 +8,12 @@
 const CONFIG = Object.freeze({
   VERSION: "2.0.0",
 
+  SPEED: {
+  MIN: 0.1,
+  MAX: 10,
+  STEP: 0.1
+},
+
   MAX_DPR: 2,
   MIN_ZOOM: 0.4,
   MAX_ZOOM: 4,
@@ -603,7 +609,16 @@ if (!ctx) {
 }
 
 const state = {
-  lang: "sr",
+  lang: (() => {
+  try {
+    const savedLang = localStorage.getItem("galisphere_lang");
+
+    return savedLang === "en" ? "en" : "sr";
+  } catch (error) {
+    console.warn("Language preference unavailable:", error);
+    return "sr";
+  }
+})(),
 
   isPlaying: true,
 
@@ -943,14 +958,17 @@ function getOrbitSemiMajorPx(body) {
   return body.visualOrbitPx * factor;
 }
 
+
 function getBodyScreenPosition(
   body,
   sunX,
-  sunY
+  sunY,
+  angle = body.angle
 ) {
-  const orbit = getOrbitData(body);
+  const orbit = getOrbitData(body, angle);
 
-  const scale = getOrbitSemiMajorPx(body) / body.au;
+  const scale =
+    getOrbitSemiMajorPx(body) / body.au;
 
   const x = sunX + orbit.x * scale;
 
@@ -964,6 +982,7 @@ function getBodyScreenPosition(
     distance: orbit.distance
   };
 }
+
 
 function getCameraOrigin() {
   const width = state.width;
@@ -1195,6 +1214,7 @@ function drawOrbit(planet, sunX, sunY) {
    MOTION TRAILS
 ========================================= */
 
+
 function drawTrail(planet, sunX, sunY) {
   if (!state.showTrails) return;
 
@@ -1205,51 +1225,46 @@ function drawTrail(planet, sunX, sunY) {
 
   ctx.lineCap = "round";
 
-  for (let i = 0; i < segments; i++) {
-    const t0 = i / segments;
-    const t1 = (i + 1) / segments;
+  let previousPoint = null;
 
-    const angle0 =
-      planet.angle - span * (1 - t0);
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
 
-    const angle1 =
-      planet.angle - span * (1 - t1);
+    const angle =
+      planet.angle - span * (1 - t);
 
-    const oldAngle = planet.angle;
-
-    planet.angle = angle0;
-
-    const p0 = getBodyScreenPosition(
-      planet, sunX, sunY
+    const pos = getBodyScreenPosition(
+      planet,
+      sunX,
+      sunY,
+      angle
     );
 
-    planet.angle = angle1;
+    if (previousPoint) {
+      ctx.globalAlpha = t * 0.35;
 
-    const p1 = getBodyScreenPosition(
-      planet, sunX, sunY
-    );
+      ctx.strokeStyle = planet.palette[1];
 
-    planet.angle = oldAngle;
+      ctx.lineWidth = Math.max(
+        1,
+        t * 2.5 * Math.sqrt(state.zoom)
+      );
 
-    ctx.globalAlpha = t1 * 0.35;
+      ctx.beginPath();
 
-    ctx.strokeStyle = planet.palette[1];
+      ctx.moveTo(previousPoint.x, previousPoint.y);
+      ctx.lineTo(pos.x, pos.y);
 
-    ctx.lineWidth = Math.max(
-      1,
-      t1 * 2.5 * Math.sqrt(state.zoom)
-    );
+      ctx.stroke();
+    }
 
-    ctx.beginPath();
-
-    ctx.moveTo(p0.x, p0.y);
-    ctx.lineTo(p1.x, p1.y);
-
-    ctx.stroke();
+    previousPoint = pos;
   }
 
   ctx.restore();
-}/* =========================================
+}
+
+/* =========================================
    PART 7 — PLANET RENDERING
 ========================================= */
 
@@ -1764,8 +1779,28 @@ function updateInfoCardDistance() {
    PART 9 — LANGUAGE SYSTEM
 ========================================= */
 
+/* =========================================
+   PART 9 — LANGUAGE SYSTEM
+========================================= */
+
+const LANGUAGE_STORAGE_KEY = "galisphere_lang";
+
+function saveLanguagePreference() {
+  try {
+    localStorage.setItem(
+      LANGUAGE_STORAGE_KEY,
+      state.lang
+    );
+  } catch (error) {
+    console.warn(
+      "Could not save language preference:",
+      error
+    );
+  }
+}
+
 function applyLanguage() {
-  const t = I18N[state.lang];
+  const t = I18N[state.lang] || I18N.sr;
 
   document.documentElement.lang = state.lang;
 
@@ -1807,6 +1842,31 @@ function applyLanguage() {
 
   safeText(dom.langBtn, t.langToggle);
 
+  if (dom.langBtn) {
+    dom.langBtn.setAttribute(
+      "aria-label",
+      state.lang === "sr"
+        ? "Switch language to English"
+        : "Promeni jezik na srpski"
+    );
+
+    dom.langBtn.setAttribute(
+      "title",
+      state.lang === "sr"
+        ? "English"
+        : "Srpski"
+    );
+  }
+
+  if (dom.canvas) {
+    dom.canvas.setAttribute(
+      "aria-label",
+      state.lang === "sr"
+        ? "Interaktivna simulacija Sunčevog sistema"
+        : "Interactive Solar System simulation"
+    );
+  }
+
   setPlayState(state.isPlaying);
 
   populatePlanetSelect();
@@ -1814,7 +1874,20 @@ function applyLanguage() {
   updateToggleButtons();
 
   updateInfoCard(state.selectedPlanet);
-}/* =========================================
+
+  updateSpeedDisplay();
+}
+
+function changeLanguage() {
+  state.lang = state.lang === "sr" ? "en" : "sr";
+
+  saveLanguagePreference();
+
+  applyLanguage();
+}
+
+
+/* =========================================
    PART 10 — MAIN RENDER ENGINE
 ========================================= */
 
@@ -2281,7 +2354,11 @@ function bindControls() {
 
       if (!Number.isFinite(value)) return;
 
-      state.speedMultiplier = clamp(value, 0, 100);
+      state.speedMultiplier = clamp(
+      value,
+      CONFIG.SPEED.MIN,
+      CONFIG.SPEED.MAX
+    );
 
       safeText(
         dom.speedValue,
@@ -2404,12 +2481,7 @@ function bindControls() {
 
   dom.langBtn?.addEventListener(
     "click",
-    () => {
-      state.lang =
-        state.lang === "sr" ? "en" : "sr";
-
-      applyLanguage();
-    }
+    changeLanguage
   );
 
   // Zoom buttons
@@ -2446,7 +2518,9 @@ function handleKeyboard(event) {
     target instanceof HTMLElement &&
     (
       target.isContentEditable ||
-      ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(target.tagName)
+      ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(
+        target.tagName
+      )
     )
   ) {
     return;
@@ -2460,11 +2534,13 @@ function handleKeyboard(event) {
 
     case "Equal":
     case "NumpadAdd":
+      event.preventDefault();
       setZoom(state.zoom * 1.2);
       break;
 
     case "Minus":
     case "NumpadSubtract":
+      event.preventDefault();
       setZoom(state.zoom / 1.2);
       break;
 
@@ -2473,8 +2549,10 @@ function handleKeyboard(event) {
       break;
 
     case "ArrowRight":
+      event.preventDefault();
+
       state.speedMultiplier = Math.min(
-        100,
+        CONFIG.SPEED.MAX,
         state.speedMultiplier + 0.5
       );
 
@@ -2482,27 +2560,64 @@ function handleKeyboard(event) {
       break;
 
     case "ArrowLeft":
+      event.preventDefault();
+
       state.speedMultiplier = Math.max(
-        0,
+        CONFIG.SPEED.MIN,
         state.speedMultiplier - 0.5
       );
 
       updateSpeedDisplay();
       break;
+
+    case "KeyO":
+      state.showOrbits = !state.showOrbits;
+      updateToggleButtons();
+      break;
+
+    case "KeyL":
+      state.showLabels = !state.showLabels;
+      updateToggleButtons();
+      break;
+
+    case "KeyT":
+      state.showTrails = !state.showTrails;
+      updateToggleButtons();
+      break;
+
+    case "Escape":
+      if (dom.controlsWrap?.classList.contains("open")) {
+        dom.controlsWrap.classList.remove("open");
+
+        safeText(
+          dom.menuToggleBtn,
+          getText("menuOpen")
+        );
+      }
+      break;
   }
 }
 
 function updateSpeedDisplay() {
+  state.speedMultiplier = clamp(
+    state.speedMultiplier,
+    CONFIG.SPEED.MIN,
+    CONFIG.SPEED.MAX
+  );
+
   safeText(
     dom.speedValue,
     `${state.speedMultiplier.toFixed(1)}x`
   );
 
   if (dom.speedRange) {
-    dom.speedRange.value =
-      String(state.speedMultiplier);
+    dom.speedRange.value = String(
+      state.speedMultiplier
+    );
   }
-}/* =========================================
+}
+
+/* =========================================
    PART 13 — ACCESSIBILITY
 ========================================= */
 

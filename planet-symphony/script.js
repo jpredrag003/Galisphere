@@ -3,10 +3,14 @@
 
 /* ==========================================
    SYMPHONY OF THE SPHERES PRO
-   VERSION 2.0
+   VERSION 2.2 - STABLE LANGUAGE SYNC
    ========================================== */
 
-// 1. LANGUAGE SYSTEM
+/* ==========================================
+   1. LANGUAGE SYSTEM
+   ========================================== */
+
+const LANGUAGE_STORAGE_KEY = "galisphere_lang";
 
 const translations = {
     sr: {
@@ -50,9 +54,42 @@ const translations = {
     }
 };
 
-let currentLang = "sr";
+/* ==========================================
+   2. LANGUAGE STORAGE
+   ========================================== */
 
-// 2. DOM ELEMENTS
+function getSavedLanguage() {
+    try {
+        const saved = localStorage.getItem(
+            LANGUAGE_STORAGE_KEY
+        );
+
+        return saved === "en" ? "en" : "sr";
+
+    } catch (error) {
+        console.warn("Language storage unavailable:", error);
+        return "sr";
+    }
+}
+
+let currentLang = getSavedLanguage();
+
+function saveLanguage(language) {
+    if (language !== "sr" && language !== "en") return;
+
+    try {
+        localStorage.setItem(
+            LANGUAGE_STORAGE_KEY,
+            language
+        );
+    } catch (error) {
+        console.warn("Could not save language:", error);
+    }
+}
+
+/* ==========================================
+   3. DOM ELEMENTS
+   ========================================== */
 
 const canvas = document.getElementById("solarSystem");
 
@@ -72,10 +109,12 @@ const langBtn = document.getElementById("langToggle");
 const volumeControl = document.getElementById("volumeControl");
 
 if (!startBtn || !remixBtn || !langBtn) {
-    throw new Error("Nedostaje jedno ili više obaveznih dugmadi.");
+    throw new Error("Nedostaju obavezna dugmad.");
 }
 
-// 3. GLOBAL SETTINGS
+/* ==========================================
+   4. GLOBAL SETTINGS
+   ========================================== */
 
 const SIZE = 480;
 const CENTER = SIZE / 2;
@@ -91,20 +130,28 @@ let remixMode = false;
 
 let animationId = null;
 let lastFrameTime = 0;
+
 let sunPulse = 0;
 let voiceCounter = 0;
-
-const activeVoices = new Map();
+let remixTimer = 0;
 
 let masterVolume = 0.35;
+
+const activeVoices = new Map();
 
 const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
 );
 
-// 4. CANVAS RESPONSIVENESS
+/* ==========================================
+   5. CANVAS RESPONSIVENESS
+   ========================================== */
 
 function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
+
     const dpr = Math.min(
         window.devicePixelRatio || 1,
         MAX_DPR
@@ -120,16 +167,20 @@ function resizeCanvas() {
 
 resizeCanvas();
 
+let resizeObserver = null;
+
 if ("ResizeObserver" in window) {
-    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
 } else {
     window.addEventListener("resize", resizeCanvas);
 }
 
-// 5. STARS
+/* ==========================================
+   6. STARS
+   ========================================== */
 
-const stars = Array.from({ length: 100 }, () => ({
+const stars = Array.from({ length: 120 }, () => ({
     x: Math.random() * SIZE,
     y: Math.random() * SIZE,
     radius: Math.random() * 1.3 + 0.2,
@@ -138,7 +189,9 @@ const stars = Array.from({ length: 100 }, () => ({
     twinkleSpeed: Math.random() * 0.8 + 0.2
 }));
 
-// 6. PLANETS
+/* ==========================================
+   7. PLANETS
+   ========================================== */
 
 const planets = [
     {
@@ -227,7 +280,21 @@ const planets = [
     pulse: 0
 }));
 
-// 7. AUDIO ENGINE
+/* ==========================================
+   8. PLANET POSITION
+   ========================================== */
+
+function getPlanetPosition(planet) {
+    return {
+        x: Math.cos(planet.angle) * planet.distance,
+        y: Math.sin(planet.angle) * planet.distance
+    };
+}
+
+
+/* ==========================================
+   9. AUDIO ENGINE
+   ========================================== */
 
 function initializeAudio() {
     if (audioCtx) return;
@@ -257,12 +324,24 @@ function initializeAudio() {
     compressor.connect(audioCtx.destination);
 }
 
+/* ==========================================
+   10. ENABLE AUDIO
+   ========================================== */
+
 async function enableAudio() {
     try {
         initializeAudio();
 
+        if (audioCtx.state === "closed") {
+            throw new Error("Audio context je zatvoren.");
+        }
+
         if (audioCtx.state !== "running") {
             await audioCtx.resume();
+        }
+
+        if (audioCtx.state !== "running") {
+            throw new Error("Audio sistem nije pokrenut.");
         }
 
         audioEnabled = true;
@@ -270,38 +349,69 @@ async function enableAudio() {
 
     } catch (error) {
         console.error("Audio initialization error:", error);
+
         audioEnabled = false;
         updateAudioButton();
     }
 }
 
-function stopAllVoices() {
-    if (!audioCtx) return;
+/* ==========================================
+   11. STOP INDIVIDUAL VOICE
+   ========================================== */
+
+function stopVoice(id, fadeTime = 0.08) {
+    const voice = activeVoices.get(id);
+
+    if (!voice || !audioCtx) return;
+
+    activeVoices.delete(id);
 
     const now = audioCtx.currentTime;
 
-    for (const [id, voice] of activeVoices) {
-        try {
-            voice.gain.gain.cancelScheduledValues(now);
+    try {
+        voice.gain.gain.cancelScheduledValues(now);
 
-            voice.gain.gain.setTargetAtTime(
-                0.0001,
-                now,
-                0.025
-            );
+        voice.gain.gain.setTargetAtTime(
+            0.0001,
+            now,
+            Math.max(0.005, fadeTime / 5)
+        );
 
-            voice.osc.stop(now + 0.12);
-        } catch (_) {}
-        
-        activeVoices.delete(id);
+        voice.osc.stop(now + fadeTime);
+
+    } catch (error) {
+        console.warn("Voice stop warning:", error);
     }
 }
 
+/* ==========================================
+   12. STOP ALL VOICES
+   ========================================== */
+
+function stopAllVoices() {
+    if (!audioCtx) return;
+
+    const voiceIds = Array.from(activeVoices.keys());
+
+    voiceIds.forEach(id => stopVoice(id, 0.08));
+}
+
+/* ==========================================
+   13. DISABLE AUDIO
+   ========================================== */
+
 function disableAudio() {
     audioEnabled = false;
+    remixTimer = 0;
+
     stopAllVoices();
+
     updateAudioButton();
 }
+
+/* ==========================================
+   14. AUDIO BUTTON
+   ========================================== */
 
 function updateAudioButton() {
     startBtn.textContent = audioEnabled
@@ -330,12 +440,18 @@ startBtn.addEventListener("click", () => {
     }
 });
 
-// 8. MASTER VOLUME
+/* ==========================================
+   15. MASTER VOLUME
+   ========================================== */
 
 function setMasterVolume(value) {
+    const parsedValue = Number(value);
+
+    if (!Number.isFinite(parsedValue)) return;
+
     masterVolume = Math.max(
         0,
-        Math.min(1, Number(value))
+        Math.min(1, parsedValue)
     );
 
     if (masterGain && audioCtx) {
@@ -358,35 +474,39 @@ if (volumeControl) {
     });
 }
 
-// 9. POLYPHONY CONTROL
+/* ==========================================
+   16. POLYPHONY ENGINE
+   ========================================== */
 
-function playTone(freq, type = "sine", duration = 1.2) {
+function playTone(
+    freq,
+    type = "sine",
+    duration = 1.2,
+    volume = 0.18
+) {
     if (
         !audioEnabled ||
         !audioCtx ||
+        !masterGain ||
         audioCtx.state !== "running"
+    ) {
+        return;
+    }
+
+    if (
+        !Number.isFinite(freq) ||
+        freq <= 0 ||
+        !Number.isFinite(duration) ||
+        duration <= 0
     ) {
         return;
     }
 
     if (activeVoices.size >= MAX_VOICES) {
         const oldestId = activeVoices.keys().next().value;
-        const oldestVoice = activeVoices.get(oldestId);
 
-        if (oldestVoice) {
-            try {
-                const now = audioCtx.currentTime;
-
-                oldestVoice.gain.gain.cancelScheduledValues(now);
-
-                oldestVoice.gain.gain.setTargetAtTime(
-                    0.0001,
-                    now,
-                    0.015
-                );
-
-                oldestVoice.osc.stop(now + 0.08);
-            } catch (_) {}
+        if (oldestId !== undefined) {
+            stopVoice(oldestId, 0.04);
         }
     }
 
@@ -397,7 +517,18 @@ function playTone(freq, type = "sine", duration = 1.2) {
     const gain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
 
+    const safeVolume = Math.max(
+        0.001,
+        Math.min(0.3, volume)
+    );
+
+    const safeDuration = Math.max(
+        0.05,
+        Math.min(10, duration)
+    );
+
     osc.type = type;
+
     osc.frequency.setValueAtTime(freq, now);
 
     filter.type = "lowpass";
@@ -410,44 +541,51 @@ function playTone(freq, type = "sine", duration = 1.2) {
     filter.Q.value = 0.7;
 
     const attack = 0.025;
-    const peak = 0.18;
 
     gain.gain.setValueAtTime(0.0001, now);
 
     gain.gain.exponentialRampToValueAtTime(
-        peak,
+        safeVolume,
         now + attack
     );
 
     gain.gain.setValueAtTime(
-        peak,
+        safeVolume,
         now + attack + 0.05
     );
 
     gain.gain.exponentialRampToValueAtTime(
         0.0001,
-        now + duration
+        now + safeDuration
     );
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(masterGain);
 
-    activeVoices.set(id, { osc, gain });
+    const voice = { osc, gain, filter };
+
+    activeVoices.set(id, voice);
 
     osc.onended = () => {
-        activeVoices.delete(id);
+        if (activeVoices.get(id) === voice) {
+            activeVoices.delete(id);
+        }
 
-        osc.disconnect();
-        filter.disconnect();
-        gain.disconnect();
+        try {
+            osc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+        } catch (_) {}
     };
 
     osc.start(now);
-    osc.stop(now + duration + 0.03);
+    osc.stop(now + safeDuration + 0.05);
 }
 
-// 10. REMIX MODE
+/* ==========================================
+   17. REMIX MODE BUTTON
+   ========================================== */
 
 function updateRemixButton() {
     remixBtn.textContent = remixMode
@@ -468,23 +606,58 @@ function updateRemixButton() {
     );
 }
 
+/* ==========================================
+   18. TOGGLE REMIX
+   ========================================== */
+
 function toggleRemix() {
     remixMode = !remixMode;
+    remixTimer = 0;
 
     updateRemixButton();
 
     if (remixMode && audioEnabled) {
-        playTone(523.25, "triangle", 0.6);
+        playTone(523.25, "triangle", 0.6, 0.16);
     }
 }
 
 remixBtn.addEventListener("click", toggleRemix);
 
-// 11. LANGUAGE SWITCHING
+/* ==========================================
+   19. REMIX AUDIO GENERATOR
+   ========================================== */
 
-function toggleLanguage() {
-    currentLang = currentLang === "sr" ? "en" : "sr";
+function updateRemix(deltaTime) {
+    if (!remixMode || !audioEnabled) return;
 
+    remixTimer += deltaTime;
+
+    if (remixTimer >= 900) {
+        remixTimer -= 900;
+
+        if (Math.random() < 0.65) {
+            const randomIndex = Math.floor(
+                Math.random() * planets.length
+            );
+
+            const planet = planets[randomIndex];
+
+            playTone(
+                planet.freq * 0.5,
+                "triangle",
+                1.5,
+                0.12
+            );
+        }
+    }
+}
+
+
+/* ==========================================
+   20. APPLY LANGUAGE
+   ========================================== */
+
+function applyLanguage() {
     document.documentElement.lang = currentLang;
 
     document.querySelectorAll("[data-key]").forEach(element => {
@@ -494,7 +667,6 @@ function toggleLanguage() {
             element.textContent = audioEnabled
                 ? translations[currentLang].btn_audio_on
                 : translations[currentLang].btn_audio_off;
-
             return;
         }
 
@@ -502,7 +674,6 @@ function toggleLanguage() {
             element.textContent = remixMode
                 ? translations[currentLang].remix_on
                 : translations[currentLang].remix_off;
-
             return;
         }
 
@@ -518,14 +689,57 @@ function toggleLanguage() {
 
     updateAudioButton();
     updateRemixButton();
+
+    canvas.setAttribute(
+        "aria-label",
+        currentLang === "sr"
+            ? "Animirani Sunčev sistem. Klikni na planetu za ton."
+            : "Animated solar system. Click a planet for a tone."
+    );
+}
+
+/* ==========================================
+   21. TOGGLE LANGUAGE
+   ========================================== */
+
+function toggleLanguage() {
+    currentLang = currentLang === "sr" ? "en" : "sr";
+
+    saveLanguage(currentLang);
+
+    applyLanguage();
 }
 
 langBtn.addEventListener("click", toggleLanguage);
 
-// 12. CANVAS INTERACTION
+/* ==========================================
+   22. CROSS-APPLICATION LANGUAGE SYNC
+   ========================================== */
+
+window.addEventListener("storage", event => {
+    if (event.key !== LANGUAGE_STORAGE_KEY) {
+        return;
+    }
+
+    if (event.newValue !== "sr" && event.newValue !== "en") {
+        return;
+    }
+
+    currentLang = event.newValue;
+
+    applyLanguage();
+});
+
+/* ==========================================
+   23. POINTER POSITION
+   ========================================== */
 
 function getPointerPosition(event) {
     const rect = canvas.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) {
+        return null;
+    }
 
     return {
         x: (event.clientX - rect.left) * SIZE / rect.width,
@@ -533,19 +747,21 @@ function getPointerPosition(event) {
     };
 }
 
-function getPlanetPosition(planet) {
-    return {
-        x: Math.cos(planet.angle) * planet.distance,
-        y: Math.sin(planet.angle) * planet.distance
-    };
-}
+/* ==========================================
+   24. PLANET INTERACTION
+   ========================================== */
 
 function handleCanvasInteraction(event) {
-    if (event.pointerType === "mouse" && event.button !== 0) {
+    if (
+        event.pointerType === "mouse" &&
+        event.button !== 0
+    ) {
         return;
     }
 
     const pointer = getPointerPosition(event);
+
+    if (!pointer) return;
 
     const x = pointer.x - CENTER;
     const y = pointer.y - CENTER;
@@ -568,8 +784,13 @@ function handleCanvasInteraction(event) {
             y - position.y
         );
 
+        const hitRadius = Math.max(
+            13,
+            planet.radius + 9
+        );
+
         if (
-            distance <= planet.radius + 12 &&
+            distance <= hitRadius &&
             distance < closestDistance
         ) {
             closestPlanet = planet;
@@ -578,13 +799,23 @@ function handleCanvasInteraction(event) {
     }
 
     if (closestPlanet) {
-        playTone(closestPlanet.freq, "sine", 1.4);
+        playTone(
+            closestPlanet.freq,
+            "sine",
+            1.4,
+            0.18
+        );
 
         closestPlanet.pulse = 15;
 
+        const localizedName =
+            translations[currentLang].planets[
+                closestPlanet.id
+            ];
+
         canvas.setAttribute(
             "aria-label",
-            translations[currentLang].planets[closestPlanet.id]
+            localizedName
         );
     }
 }
@@ -594,14 +825,29 @@ canvas.addEventListener(
     handleCanvasInteraction
 );
 
-// 13. VISUAL HELPERS
+/* ==========================================
+   25. KEYBOARD INTERACTION
+   ========================================== */
+
+canvas.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleRemix();
+    }
+});
+
+
+/* ==========================================
+   26. DRAW STARS
+   ========================================== */
 
 function drawStars(time) {
-    stars.forEach(star => {
+    for (const star of stars) {
         const twinkle = reducedMotion.matches
             ? 1
             : 0.7 + 0.3 * Math.sin(
-                time * 0.001 * star.twinkleSpeed + star.phase
+                time * 0.001 * star.twinkleSpeed +
+                star.phase
             );
 
         ctx.beginPath();
@@ -619,8 +865,12 @@ function drawStars(time) {
         })`;
 
         ctx.fill();
-    });
+    }
 }
+
+/* ==========================================
+   27. DRAW SUN
+   ========================================== */
 
 function drawSun() {
     sunPulse += reducedMotion.matches ? 0 : 0.04;
@@ -667,15 +917,17 @@ function drawSun() {
     ctx.fillStyle = color;
     ctx.shadowBlur = 22;
     ctx.shadowColor = color;
+
     ctx.fill();
 
     ctx.shadowBlur = 0;
 }
 
-function drawPlanet(planet) {
-    const { x, y } = getPlanetPosition(planet);
+/* ==========================================
+   28. DRAW ORBIT
+   ========================================== */
 
-    // Orbit
+function drawOrbit(planet) {
     ctx.beginPath();
 
     ctx.arc(
@@ -688,35 +940,56 @@ function drawPlanet(planet) {
 
     ctx.strokeStyle = "rgba(139,233,253,0.09)";
     ctx.lineWidth = 1;
+
+    ctx.stroke();
+}
+
+/* ==========================================
+   29. DRAW SATURN RINGS
+   ========================================== */
+
+function drawSaturnRings(planet, x, y) {
+    if (!planet.hasRings) return;
+
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(planet.angle);
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        0,
+        0,
+        planet.radius + 8,
+        planet.radius + 3,
+        0.4,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.strokeStyle = "rgba(217,195,145,0.75)";
+    ctx.lineWidth = 1.8;
+
     ctx.stroke();
 
-    // Saturn rings
-    if (planet.hasRings) {
-        ctx.save();
+    ctx.restore();
+}
 
-        ctx.translate(x, y);
-        ctx.rotate(planet.angle);
+/* ==========================================
+   30. DRAW PLANET
+   ========================================== */
 
-        ctx.beginPath();
+function drawPlanet(planet) {
+    const position = getPlanetPosition(planet);
 
-        ctx.ellipse(
-            0,
-            0,
-            planet.radius + 8,
-            planet.radius + 3,
-            0.4,
-            0,
-            Math.PI * 2
-        );
+    const x = position.x;
+    const y = position.y;
 
-        ctx.strokeStyle = "rgba(217,195,145,0.75)";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
+    drawOrbit(planet);
 
-        ctx.restore();
-    }
+    drawSaturnRings(planet, x, y);
 
-    // Planet glow
     ctx.beginPath();
 
     ctx.arc(
@@ -729,10 +1002,11 @@ function drawPlanet(planet) {
 
     ctx.fillStyle = planet.lightColor;
     ctx.globalAlpha = 0.12;
+
     ctx.fill();
+
     ctx.globalAlpha = 1;
 
-    // Planet body
     ctx.beginPath();
 
     ctx.arc(
@@ -746,16 +1020,16 @@ function drawPlanet(planet) {
     ctx.fillStyle = planet.color;
     ctx.shadowBlur = 8;
     ctx.shadowColor = planet.lightColor;
+
     ctx.fill();
 
     ctx.shadowBlur = 0;
 
-    // Planet name
     const localizedName =
         translations[currentLang].planets[planet.id];
 
     ctx.font = "10px Inter, sans-serif";
-    ctx.fillStyle = "rgba(190,200,225,0.85)";
+    ctx.fillStyle = "rgba(190,200,225,0.9)";
     ctx.textBaseline = "middle";
 
     ctx.fillText(
@@ -764,7 +1038,6 @@ function drawPlanet(planet) {
         y
     );
 
-    // Pulse
     if (planet.pulse > 0) {
         ctx.beginPath();
 
@@ -784,6 +1057,7 @@ function drawPlanet(planet) {
         );
 
         ctx.lineWidth = 1.5;
+
         ctx.stroke();
 
         ctx.globalAlpha = 1;
@@ -795,33 +1069,9 @@ function drawPlanet(planet) {
     }
 }
 
-// 14. REMIX AUDIO GENERATOR
-
-let remixTimer = 0;
-
-function updateRemix(deltaTime) {
-    if (!remixMode || !audioEnabled) return;
-
-    remixTimer += deltaTime;
-
-    if (remixTimer >= 900) {
-        remixTimer = 0;
-
-        if (Math.random() < 0.65) {
-            const planet = planets[
-                Math.floor(Math.random() * planets.length)
-            ];
-
-            playTone(
-                planet.freq * 0.5,
-                "triangle",
-                1.5
-            );
-        }
-    }
-}
-
-// 15. MAIN ANIMATION LOOP
+/* ==========================================
+   31. MAIN ANIMATION LOOP
+   ========================================== */
 
 function animate(timestamp) {
     if (document.hidden) {
@@ -847,16 +1097,18 @@ function animate(timestamp) {
 
     drawSun();
 
-    planets.forEach(planet => {
+    for (const planet of planets) {
         const motionFactor = reducedMotion.matches
             ? 0.25
             : remixMode ? 2.5 : 1;
 
         planet.angle +=
-            planet.speed * motionFactor * frameScale;
+            planet.speed *
+            motionFactor *
+            frameScale;
 
         drawPlanet(planet);
-    });
+    }
 
     updateRemix(deltaTime);
 
@@ -865,41 +1117,145 @@ function animate(timestamp) {
     animationId = requestAnimationFrame(animate);
 }
 
-// 16. VISIBILITY MANAGEMENT
+/* ==========================================
+   32. START ANIMATION
+   ========================================== */
 
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-        if (animationId !== null) {
-            cancelAnimationFrame(animationId);
-            animationId = null;
-        }
-
-        lastFrameTime = 0;
-
-    } else if (animationId === null) {
-        lastFrameTime = 0;
-
-        animationId = requestAnimationFrame(animate);
+function startAnimation() {
+    if (animationId !== null || document.hidden) {
+        return;
     }
-});
 
-// 17. INITIALIZATION
+    lastFrameTime = 0;
 
-function initializeApp() {
-    updateAudioButton();
-    updateRemixButton();
+    animationId = requestAnimationFrame(animate);
+}
 
-    langBtn.textContent =
-        translations[currentLang].langButton;
+/* ==========================================
+   33. STOP ANIMATION
+   ========================================== */
+
+function stopAnimation() {
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
+    lastFrameTime = 0;
+}
+
+/* ==========================================
+   34. VISIBILITY MANAGEMENT
+   ========================================== */
+
+document.addEventListener(
+    "visibilitychange",
+    async () => {
+        if (document.hidden) {
+            stopAnimation();
+
+            stopAllVoices();
+
+            remixTimer = 0;
+
+            if (audioCtx && audioCtx.state === "running") {
+                try {
+                    await audioCtx.suspend();
+                } catch (error) {
+                    console.warn(
+                        "Audio suspend warning:",
+                        error
+                    );
+                }
+            }
+
+            audioEnabled = false;
+
+            updateAudioButton();
+
+        } else {
+            startAnimation();
+        }
+    }
+);
+
+/* ==========================================
+   35. ACCESSIBILITY
+   ========================================== */
+
+function initializeAccessibility() {
+    canvas.setAttribute("role", "img");
+
+    canvas.setAttribute(
+        "aria-label",
+        currentLang === "sr"
+            ? "Animirani Sunčev sistem. Klikni na planetu za ton."
+            : "Animated solar system. Click a planet for a tone."
+    );
+
+    canvas.setAttribute("tabindex", "0");
 
     canvas.style.touchAction = "pan-y";
     canvas.style.display = "block";
     canvas.style.maxWidth = "100%";
     canvas.style.height = "auto";
+}
+
+/* ==========================================
+   36. INITIALIZE BUTTONS
+   ========================================== */
+
+function initializeButtons() {
+    updateAudioButton();
+    updateRemixButton();
+
+    langBtn.textContent =
+        translations[currentLang].langButton;
+}
+
+/* ==========================================
+   37. INITIALIZE APP
+   ========================================== */
+
+function initializeApp() {
+    applyLanguage();
+
+    initializeButtons();
+
+    initializeAccessibility();
+
+    resizeCanvas();
 
     if (!document.hidden) {
-        animationId = requestAnimationFrame(animate);
+        startAnimation();
     }
+
+    console.log(
+        "Symphony of the Spheres PRO 2.2 initialized successfully."
+    );
 }
+
+/* ==========================================
+   38. PAGE CLEANUP
+   ========================================== */
+
+window.addEventListener("pagehide", () => {
+    stopAnimation();
+    stopAllVoices();
+
+    if (audioCtx && audioCtx.state !== "closed") {
+        audioCtx.close().catch(error => {
+            console.warn("Audio cleanup warning:", error);
+        });
+    }
+
+    if (resizeObserver) {
+        resizeObserver.disconnect();
+    }
+});
+
+/* ==========================================
+   39. START APPLICATION
+   ========================================== */
 
 initializeApp();

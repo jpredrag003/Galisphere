@@ -1,770 +1,1645 @@
+"use strict";
 
-const canvas = document.getElementById('spaceCanvas');
-const ctx = canvas.getContext('2d');
-const container = document.getElementById('game-container');
-const langBtn = document.getElementById('lang-btn');
+/* =========================================
+   1. ELEMENTS AND CONFIGURATION
+========================================= */
 
-let currentLang = 'sr';
+const canvas = document.getElementById("spaceCanvas");
+const ctx = canvas.getContext("2d");
 
-const translations = {
-    sr: {
-        langBtn: "EN",
-        target: "🎯 CILJ",
-        earth: "🌍 Zemlja",
-        sun: "Sunce",
-        mars: "Mars",
-        jupiter: "Jupiter",
-        saturn: "Saturn",
-        uran: "Uran",
-        hint: "Povuci mišem od Zemlje da naciljaš. Klikni tokom leta za impuls motora.",
-        level: "Nivo",
-        speed: "Brzina",
-        fuelActive: "Gorivo (Impuls): 🔋 (1)",
-        fuelEmpty: "Gorivo (Impuls): ❌ (Istrošeno)",
-        statusInit: "Status: 🛰️ Namesti ugao i lansiraj!",
-        statusFlight: "Status: 🚀 Letelica u letu!",
-        statusLevel1: "Status: 🛰️ Nivo 1: Iskoristi Jupiterovu praćku!",
-        statusLevel2: "Status: ⚠️ Nivo 2: Izbegavaj crveni asteroidni pojas!",
-        statusLevel3: "Status: 💀 Nivo 3: Ekstremna gravitaciona lavirint misija!",
-        crash: (name) => `Status: 💥 Srušila se na ${name}! Klikni za ponovni pokušaj.`,
-        asteroidCrash: "Status: 💥 Asteroidi su razorili sondu! Klikni za restart.",
-        success: (nextLvl) => `Status: 🎉 USPEH! Prelaziš na nivo ${nextLvl}...`,
-        win: "Status: 🏆 ČESTITKE! Prešao si sve nivoe igre!",
-        lost: "Status: ❌ Sonda se izgubila u svemiru. Klikni za restart."
-    },
+const langBtn = document.getElementById("lang-btn");
+const levelText = document.getElementById("level-text");
+const statusText = document.getElementById("status-text");
+const speedText = document.getElementById("speed-text");
+const fuelText = document.getElementById("fuel-text");
+const attemptText = document.getElementById("attempt-text");
 
-    en: {
-        langBtn: "SR",
-        target: "🎯 TARGET",
-        earth: "🌍 Earth",
-        sun: "Sun",
-        mars: "Mars",
-        jupiter: "Jupiter",
-        saturn: "Saturn",
-        uran: "Uranus",
-        hint: "Drag with mouse from Earth to aim. Click during flight for engine boost.",
-        level: "Level",
-        speed: "Speed",
-        fuelActive: "Fuel (Boost): 🔋 (1)",
-        fuelEmpty: "Fuel (Boost): ❌ (Depleted)",
-        statusInit: "Status: 🛰️ Set angle and launch!",
-        statusFlight: "Status: 🚀 Craft in flight!",
-        statusLevel1: "Status: 🛰️ Level 1: Use Jupiter's slingshot!",
-        statusLevel2: "Status: ⚠️ Level 2: Avoid the red asteroid belt!",
-        statusLevel3: "Status: 💀 Level 3: Extreme gravitational maze mission!",
-        crash: (name) => `Status: 💥 Crashed into ${name}! Click to retry.`,
-        asteroidCrash: "Status: 💥 Asteroids destroyed the probe! Click to restart.",
-        success: (nextLvl) => `Status: 🎉 SUCCESS! Advancing to level ${nextLvl}...`,
-        win: "Status: 🏆 CONGRATULATIONS! You beat all levels!",
-        lost: "Status: ❌ Probe lost in space. Click to restart."
-    }
+const messageBox = document.getElementById("game-message");
+const messageTitle = document.getElementById("message-title");
+const messageDescription = document.getElementById("message-description");
+const messageBtn = document.getElementById("message-btn");
+
+const restartBtn = document.getElementById("restart-btn");
+const nextBtn = document.getElementById("next-btn");
+
+const WIDTH = 1000;
+const HEIGHT = 650;
+
+const G = 0.65;
+const SUN_MASS = 5000;
+const BASE_DT = 0.5;
+
+const MAX_LEVELS = 10;
+const MAX_AIM_POWER = 5.5;
+const BOOST_POWER = 1.8;
+
+let currentLevel = 1;
+let currentLang = "sr";
+
+let attempts = 0;
+let dt = BASE_DT;
+
+let lastFrameTime = null;
+let animationId = null;
+
+let gameState = "aiming";
+let isAiming = false;
+
+let aimX = -2.5;
+let aimY = 2.5;
+
+let stars = [];
+let planets = [];
+let asteroids = [];
+
+let messageAction = null;
+
+let target = {
+    x: 900,
+    y: 100,
+    radius: 45
 };
 
-/* ORIGINAL PHYSICS */
+let belt = {
+    min: 0,
+    max: 0,
+    lethal: false
+};
 
-const G = 0.6;
-const dt = 0.5;
-
-const stars = [];
-
-for (let i = 0; i < 60; i++) {
-    stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height
-    });
-}
-
-const sun = {
+let sun = {
     x: 500,
     y: 325,
-    radius: 38,
-    mass: 5200,
-    color: '#ffaa00',
-    nameKey: 'sun'
+    radius: 35,
+    mass: SUN_MASS
 };
 
 const earth = {
     x: 150,
-    y: 500
+    y: 500,
+    radius: 10
 };
-
-let currentLevel = 1;
-const totalLevels = 3;
-
-let planets = [];
-
-let asteroidBelt = {
-    min: 245,
-    max: 255,
-    lethal: false
-};
-
-let targetZone = {
-    x: 900,
-    y: 100,
-    radius: 50
-};
-
-let lastStatusType = 'init';
-let lastStatusParam = null;
-
-function setStatus(type, param = null) {
-    lastStatusType = type;
-    lastStatusParam = param;
-
-    const t = translations[currentLang];
-    const statusText = document.getElementById('status-text');
-
-    if (type === 'init') statusText.innerText = t.statusInit;
-    else if (type === 'flight') statusText.innerText = t.statusFlight;
-    else if (type === 'l1') statusText.innerText = t.statusLevel1;
-    else if (type === 'l2') statusText.innerText = t.statusLevel2;
-    else if (type === 'l3') statusText.innerText = t.statusLevel3;
-    else if (type === 'crash') statusText.innerText = t.crash(t[param]);
-    else if (type === 'asteroidCrash') statusText.innerText = t.asteroidCrash;
-    else if (type === 'success') statusText.innerText = t.success(param);
-    else if (type === 'win') statusText.innerText = t.win;
-    else if (type === 'lost') statusText.innerText = t.lost;
-}
-
-/* SHIP */
 
 let ship = {
     x: earth.x,
     y: earth.y,
     vx: 0,
     vy: 0,
-    mass: 1,
-    radius: 5,
+    radius: 6,
     active: false,
     fuel: 1,
-    trailIndex: 0,
-    trailLen: 50,
-    trailX: new Float32Array(50),
-    trailY: new Float32Array(50)
+    trail: []
 };
 
-let isAiming = false;
-let aimEndX = earth.x;
-let aimEndY = earth.y;
+/* =========================================
+   2. TRANSLATIONS
+========================================= */
 
-let optimalPath = [];
+const translations = {
 
-/* PLANETS */
+    sr: {
+        lang: "EN",
+        subtitle: "Gravitaciona svemirska misija",
+        level: "Nivo",
+        speed: "Brzina",
+        fuel: "Gorivo",
+        attempts: "Pokušaji",
+        controls: "Kontrole",
 
-function updatePlanetsPositions() {
-    for (let i = 0; i < planets.length; i++) {
-        let p = planets[i];
+        hint: "Povuci mišem od letelice da odrediš pravac lansiranja.",
+        keyboard: "Strelice – ciljanje | Enter – lansiranje | Space – impuls | R – restart",
 
-        let orbitalSpeed =
-            Math.sqrt((G * sun.mass) / Math.pow(p.distance, 3)) * 35;
+        restart: "↻ Restart",
+        next: "Sledeći nivo →",
+        launch: "🚀 Letelica je lansirana!",
+        aiming: "🛰️ Namesti ugao i lansiraj!",
+        flight: "🚀 Letelica u letu!",
+        boost: "⚡ Impuls aktiviran!",
+        fuelEmpty: "Gorivo: ❌ Prazno",
+        fuelActive: "Gorivo: 🔋 1",
 
-        p.angle += orbitalSpeed * dt * 0.02;
+        target: "🎯 CILJ",
+        earth: "Zemlja",
+        sun: "Sunce",
+
+        crashed: "💥 Sudar sa",
+        asteroidCrash: "💥 Letelica je uništena u asteroidnom pojasu!",
+        lost: "❌ Letelica je izgubljena u svemiru!",
+        success: "🎉 NIVO ZAVRŠEN!",
+        win: "🏆 ČESTITAMO! Završio si svih 10 nivoa!",
+
+        retryTitle: "Misija nije uspela",
+        retryDescription: "Pokušaj ponovo i promeni putanju letelice.",
+        retry: "Pokušaj ponovo",
+
+        successDescription: "Uspešno si stigao do cilja!",
+        continue: "Sledeći nivo",
+
+        winTitle: "Svemirski šampion!",
+        winDescription: "Uspešno si završio svih 10 gravitacionih misija.",
+
+        planetNames: {
+            mars: "Mars",
+            jupiter: "Jupiter",
+            saturn: "Saturn",
+            uranus: "Uran",
+            neptune: "Neptun",
+            venus: "Venera",
+            mercury: "Merkur"
+        }
+    },
+
+    en: {
+        lang: "SR",
+        subtitle: "Gravitational space mission",
+        level: "Level",
+        speed: "Speed",
+        fuel: "Fuel",
+        attempts: "Attempts",
+        controls: "Controls",
+
+        hint: "Drag away from the spacecraft to set your launch direction.",
+        keyboard: "Arrows – aim | Enter – launch | Space – boost | R – restart",
+
+        restart: "↻ Restart",
+        next: "Next level →",
+        launch: "🚀 Spacecraft launched!",
+        aiming: "🛰️ Set your angle and launch!",
+        flight: "🚀 Spacecraft in flight!",
+        boost: "⚡ Boost activated!",
+        fuelEmpty: "Fuel: ❌ Empty",
+        fuelActive: "Fuel: 🔋 1",
+
+        target: "🎯 TARGET",
+        earth: "Earth",
+        sun: "Sun",
+
+        crashed: "💥 Collision with",
+        asteroidCrash: "💥 The spacecraft was destroyed in the asteroid belt!",
+        lost: "❌ The spacecraft was lost in space!",
+        success: "🎉 LEVEL COMPLETED!",
+        win: "🏆 CONGRATULATIONS! You completed all 10 levels!",
+
+        retryTitle: "Mission failed",
+        retryDescription: "Try again and adjust the spacecraft trajectory.",
+        retry: "Try again",
+
+        successDescription: "You successfully reached the target!",
+        continue: "Next level",
+
+        winTitle: "Space champion!",
+        winDescription: "You completed all 10 gravitational missions.",
+
+        planetNames: {
+            mars: "Mars",
+            jupiter: "Jupiter",
+            saturn: "Saturn",
+            uranus: "Uranus",
+            neptune: "Neptune",
+            venus: "Venus",
+            mercury: "Mercury"
+        }
+    }
+};
+
+/* =========================================
+   3. LANGUAGE SYSTEM
+========================================= */
+
+function getSavedLanguage() {
+    try {
+        const saved = localStorage.getItem("galisphere_lang");
+        return saved === "en" ? "en" : "sr";
+    } catch (error) {
+        return "sr";
+    }
+}
+
+function saveLanguage() {
+    try {
+        localStorage.setItem("galisphere_lang", currentLang);
+    } catch (error) {
+        console.warn("Language preference could not be saved.");
+    }
+}
+
+function applyLanguage() {
+
+    const t = translations[currentLang];
+
+    document.documentElement.lang = currentLang;
+
+    langBtn.textContent = t.lang;
+
+    document.getElementById("subtitle").textContent = t.subtitle;
+    document.getElementById("controls-title").textContent = t.controls;
+    document.getElementById("controls-hint").textContent = t.hint;
+    document.getElementById("keyboard-hint").textContent = t.keyboard;
+
+    restartBtn.textContent = t.restart;
+    nextBtn.textContent = t.next;
+
+    updateInterface();
+    draw();
+}
+
+function updateInterface() {
+
+    const t = translations[currentLang];
+
+    levelText.textContent =
+        `${t.level}: ${currentLevel} / ${MAX_LEVELS}`;
+
+    speedText.textContent =
+        `${t.speed}: ${(Math.hypot(ship.vx, ship.vy) * 2).toFixed(1)} km/s`;
+
+    fuelText.textContent =
+        ship.fuel > 0 ? t.fuelActive : t.fuelEmpty;
+
+    attemptText.textContent =
+        `${t.attempts}: ${attempts}`;
+
+    if (gameState === "aiming") {
+        statusText.textContent = t.aiming;
+    } else if (gameState === "flight") {
+        statusText.textContent = t.flight;
+    }
+}
+
+langBtn.addEventListener("click", () => {
+
+    currentLang = currentLang === "sr" ? "en" : "sr";
+
+    saveLanguage();
+    applyLanguage();
+});
+
+/* =========================================
+   4. STAR FIELD
+========================================= */
+
+function createStars() {
+
+    stars = [];
+
+    for (let i = 0; i < 180; i++) {
+
+        stars.push({
+            x: Math.random() * WIDTH,
+            y: Math.random() * HEIGHT,
+            size: Math.random() * 2 + 0.4,
+            alpha: Math.random() * 0.8 + 0.2
+        });
+    }
+}
+
+/* =========================================
+   5. LEVEL DEFINITIONS
+========================================= */
+
+const levelConfigs = [
+
+    {
+        name: "Jupiter's Slingshot",
+        target: [900, 100],
+        belt: [245, 255, false],
+        planets: [
+            ["mars", 210, 1.0, 14, 140, "#ff4500"],
+            ["jupiter", 290, 3.5, 26, 650, "#e0a96d"],
+            ["saturn", 380, 5.2, 22, 480, "#f4e2bb"]
+        ]
+    },
+
+    {
+        name: "Asteroid Crossing",
+        target: [850, 550],
+        belt: [215, 235, true],
+        planets: [
+            ["jupiter", 260, 0.5, 20, 500, "#e0a96d"],
+            ["uranus", 340, 4.0, 18, 400, "#48cae4"]
+        ]
+    },
+
+    {
+        name: "Gravity Maze",
+        target: [920, 80],
+        belt: [220, 240, true],
+        planets: [
+            ["mars", 180, 2.0, 15, 300, "#ff4500"],
+            ["jupiter", 270, 5.0, 24, 600, "#e0a96d"],
+            ["saturn", 360, 1.2, 18, 450, "#f4e2bb"]
+        ]
+    },
+
+    {
+        name: "Venus Orbit",
+        target: [900, 570],
+        belt: [180, 195, false],
+        planets: [
+            ["venus", 190, 0.8, 19, 400, "#d9a441"],
+            ["jupiter", 300, 2.7, 27, 700, "#e0a96d"],
+            ["uranus", 390, 5.5, 18, 350, "#48cae4"]
+        ]
+    },
+
+    {
+        name: "Saturn's Ring",
+        target: [80, 100],
+        belt: [250, 270, true],
+        planets: [
+            ["saturn", 210, 2.4, 24, 550, "#f4e2bb"],
+            ["mars", 310, 4.8, 14, 220, "#ff4500"],
+            ["neptune", 400, 0.4, 20, 500, "#4169e1"]
+        ]
+    },
+
+    {
+        name: "Deep Space",
+        target: [900, 320],
+        belt: [150, 170, true],
+        planets: [
+            ["jupiter", 180, 1.1, 25, 750, "#e0a96d"],
+            ["neptune", 290, 3.6, 21, 600, "#4169e1"],
+            ["uranus", 400, 5.3, 19, 450, "#48cae4"]
+        ]
+    },
+
+    {
+        name: "Double Gravity",
+        target: [100, 80],
+        belt: [230, 250, true],
+        planets: [
+            ["jupiter", 220, 0.2, 27, 800, "#e0a96d"],
+            ["saturn", 330, 2.7, 22, 650, "#f4e2bb"],
+            ["venus", 410, 5.5, 18, 350, "#d9a441"]
+        ]
+    },
+
+    {
+        name: "Planetary Trap",
+        target: [900, 580],
+        belt: [190, 210, true],
+        planets: [
+            ["mars", 180, 1.5, 15, 350, "#ff4500"],
+            ["jupiter", 260, 4.2, 27, 850, "#e0a96d"],
+            ["neptune", 360, 0.3, 21, 650, "#4169e1"],
+            ["uranus", 430, 5.4, 17, 400, "#48cae4"]
+        ]
+    },
+
+    {
+        name: "Solar Escape",
+        target: [80, 550],
+        belt: [260, 280, true],
+        planets: [
+            ["saturn", 210, 0.7, 23, 700, "#f4e2bb"],
+            ["jupiter", 320, 3.1, 28, 900, "#e0a96d"],
+            ["mars", 420, 5.1, 15, 300, "#ff4500"]
+        ]
+    },
+
+    {
+        name: "The Final Slingshot",
+        target: [920, 70],
+        belt: [210, 240, true],
+        planets: [
+            ["venus", 170, 0.5, 19, 450, "#d9a441"],
+            ["jupiter", 240, 2.4, 28, 1000, "#e0a96d"],
+            ["saturn", 330, 4.5, 24, 800, "#f4e2bb"],
+            ["neptune", 420, 5.8, 21, 650, "#4169e1"]
+        ]
+    }
+];
+
+/* =========================================
+   6. PHYSICS AND GRAVITY
+========================================= */
+
+function calculateGravity(x, y, bodies, includeSun = true) {
+
+    let ax = 0;
+    let ay = 0;
+
+    if (includeSun) {
+
+        const dx = sun.x - x;
+        const dy = sun.y - y;
+
+        const distSq = dx * dx + dy * dy + 1000;
+        const dist = Math.sqrt(distSq);
+
+        const force = G * sun.mass / distSq;
+
+        ax += dx / dist * force;
+        ay += dy / dist * force;
+    }
+
+    for (const p of bodies) {
+
+        const dx = p.x - x;
+        const dy = p.y - y;
+
+        const distSq = dx * dx + dy * dy + 300;
+        const dist = Math.sqrt(distSq);
+
+        const force = G * p.mass / distSq;
+
+        ax += dx / dist * force;
+        ay += dy / dist * force;
+    }
+
+    return { ax, ay };
+}
+
+/* =========================================
+   7. PLANET ORBITS
+========================================= */
+
+function updatePlanetsPositions(timeStep = 1) {
+
+    for (const p of planets) {
+
+        p.angle += p.orbitalSpeed * timeStep;
 
         p.x = sun.x + Math.cos(p.angle) * p.distance;
         p.y = sun.y + Math.sin(p.angle) * p.distance;
     }
 }
 
-/* LEVEL LOADING */
+/* =========================================
+   8. LOAD LEVEL
+========================================= */
 
 function loadLevel(level) {
-    currentLevel = level;
 
-    document.getElementById('level-text').innerText =
-        `${translations[currentLang].level}: ${currentLevel} / ${totalLevels}`;
+    currentLevel = Math.max(1, Math.min(MAX_LEVELS, level));
+
+    const config = levelConfigs[currentLevel - 1];
+
+    planets = config.planets.map(data => ({
+
+        nameKey: data[0],
+        distance: data[1],
+        angle: data[2],
+        radius: data[3],
+        mass: data[4],
+        color: data[5],
+
+        orbitalSpeed: 0.012 * Math.sqrt(300 / data[1]),
+
+        x: 0,
+        y: 0
+    }));
+
+    target = {
+        x: config.target[0],
+        y: config.target[1],
+        radius: Math.max(35, 52 - currentLevel)
+    };
+
+    belt = {
+        min: config.belt[0],
+        max: config.belt[1],
+        lethal: config.belt[2]
+    };
+
+    updatePlanetsPositions(0);
+
+    resetShip();
+
+    attempts = 0;
+
+    gameState = "aiming";
+
+    messageBox.hidden = true;
+    nextBtn.disabled = true;
+
+    aimX = -2.5;
+    aimY = 2.5;
+
+    updateInterface();
+    setStatus("aiming");
+
+    draw();
+}
+
+/* =========================================
+   9. RESET SHIP
+========================================= */
+
+function resetShip() {
 
     ship.x = earth.x;
     ship.y = earth.y;
+
     ship.vx = 0;
     ship.vy = 0;
+
     ship.active = false;
     ship.fuel = 1;
-    ship.trailIndex = 0;
-    ship.trailX.fill(earth.x);
-    ship.trailY.fill(earth.y);
 
-    frameCounter = 0;
+    ship.trail = [{
+        x: ship.x,
+        y: ship.y
+    }];
 
-    document.getElementById('fuel-text').innerText =
-        translations[currentLang].fuelActive;
+    isAiming = false;
 
-    if (level === 1) {
-        planets = [
-            { x: 0, y: 0, radius: 14, mass: 140, color: '#ff4500', nameKey: 'mars', angle: 1.0, distance: 210 },
-            { x: 0, y: 0, radius: 26, mass: 650, color: '#e0a96d', nameKey: 'jupiter', angle: 3.5, distance: 290 },
-            { x: 0, y: 0, radius: 22, mass: 480, color: '#f4e2bb', nameKey: 'saturn', angle: 5.2, distance: 380 }
-        ];
+    gameState = "aiming";
 
-        asteroidBelt = { min: 245, max: 255, lethal: false };
-        targetZone = { x: 900, y: 100, radius: 55 };
-
-        setStatus('l1');
-    }
-
-    else if (level === 2) {
-        planets = [
-            { x: 0, y: 0, radius: 20, mass: 500, color: '#e0a96d', nameKey: 'jupiter', angle: 0.5, distance: 260 },
-            { x: 0, y: 0, radius: 18, mass: 400, color: '#48cae4', nameKey: 'uran', angle: 4.0, distance: 340 }
-        ];
-
-        asteroidBelt = { min: 215, max: 235, lethal: true };
-        targetZone = { x: 850, y: 550, radius: 45 };
-
-        setStatus('l2');
-    }
-
-    else if (level === 3) {
-        planets = [
-            { x: 0, y: 0, radius: 15, mass: 300, color: '#ff4500', nameKey: 'mars', angle: 2.0, distance: 180 },
-            { x: 0, y: 0, radius: 24, mass: 600, color: '#e0a96d', nameKey: 'jupiter', angle: 5.0, distance: 270 },
-            { x: 0, y: 0, radius: 18, mass: 450, color: '#f4e2bb', nameKey: 'saturn', angle: 1.2, distance: 360 }
-        ];
-
-        asteroidBelt = { min: 220, max: 240, lethal: true };
-        targetZone = { x: 920, y: 80, radius: 35 };
-
-        setStatus('l3');
-    }
-
-    updatePlanetsPositions();
-    runMonteCarloSimulation();
+    updateInterface();
 }
 
-function runMonteCarloSimulation() {
-    let simX = earth.x;
-    let simY = earth.y;
+/* =========================================
+   10. STATUS SYSTEM
+========================================= */
 
-    let simVx = 1.4;
-    let simVy = -2.1;
+function setStatus(type, extra = "") {
 
-    optimalPath = [];
+    const t = translations[currentLang];
 
-    let tempPlanets = JSON.parse(JSON.stringify(planets));
+    if (type === "aiming") statusText.textContent = t.aiming;
+    if (type === "flight") statusText.textContent = t.flight;
+    if (type === "boost") statusText.textContent = t.boost;
+    if (type === "crash") statusText.textContent = `${t.crashed} ${extra}!`;
+    if (type === "asteroid") statusText.textContent = t.asteroidCrash;
+    if (type === "lost") statusText.textContent = t.lost;
+    if (type === "success") statusText.textContent = t.success;
+    if (type === "win") statusText.textContent = t.win;
+}
 
-    for (let step = 0; step < 200; step++) {
-        optimalPath.push({ x: simX, y: simY });
+/* =========================================
+   11. TRAJECTORY PREDICTION
+========================================= */
 
-        let dx = sun.x - simX;
-        let dy = sun.y - simY;
+function calculateTrajectory(startVx, startVy) {
 
-        let distSq = dx * dx + dy * dy;
-        let dist = Math.sqrt(distSq);
+    const path = [];
 
-        let f = (G * sun.mass * ship.mass) / (distSq + 500) * dt;
+    let x = earth.x;
+    let y = earth.y;
 
-        simVx += (dx / dist) * f;
-        simVy += (dy / dist) * f;
+    let vx = startVx;
+    let vy = startVy;
 
-        tempPlanets.forEach(p => {
-            let orbitalSpeed =
-                Math.sqrt((G * sun.mass) / Math.pow(p.distance, 3)) * 35;
+    const predictionPlanets = planets.map(p => ({ ...p }));
 
-            p.angle += orbitalSpeed * dt * 0.02;
+    for (let i = 0; i < 700; i++) {
+
+        path.push({ x, y });
+
+        const gravity = calculateGravity(x, y, predictionPlanets);
+
+        vx += gravity.ax * 0.35;
+        vy += gravity.ay * 0.35;
+
+        x += vx * 0.35;
+        y += vy * 0.35;
+
+        for (const p of predictionPlanets) {
+
+            p.angle += p.orbitalSpeed * 0.35;
 
             p.x = sun.x + Math.cos(p.angle) * p.distance;
             p.y = sun.y + Math.sin(p.angle) * p.distance;
+        }
 
-            let pdx = p.x - simX;
-            let pdy = p.y - simY;
+        const sunDistance = Math.hypot(x - sun.x, y - sun.y);
 
-            let pDistSq = pdx * pdx + pdy * pdy;
-            let pDist = Math.sqrt(pDistSq);
+        if (sunDistance < sun.radius + 8) break;
 
-            let pf = (G * p.mass * ship.mass) / (pDistSq + 100) * dt;
+        if (
+            x < -100 || x > WIDTH + 100 ||
+            y < -100 || y > HEIGHT + 100
+        ) break;
 
-            simVx += (pdx / pDist) * pf;
-            simVy += (pdy / pDist) * pf;
-        });
+        const collision = predictionPlanets.some(p =>
+            Math.hypot(x - p.x, y - p.y) < p.radius + 8
+        );
 
-        simX += simVx * dt;
-        simY += simVy * dt;
-    }
-}
+        if (collision) break;
 
-/* AUDIO */
+        if (belt.lethal && sunDistance > belt.min && sunDistance < belt.max) {
+            break;
+        }
 
-const audioCtx = new (
-    window.AudioContext || window.webkitAudioContext
-)();
-
-function playSound(freq) {
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-    }
-
-    let osc = audioCtx.createOscillator();
-    let gain = audioCtx.createGain();
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    let now = audioCtx.currentTime;
-
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0.1, now);
-    gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
-
-    osc.start(now);
-    osc.stop(now + 0.15);
-}
-
-/* FRAME COUNTER */
-
-let frameCounter = 0;
-
-/* =========================
-   CANVAS INPUT FIX
-========================= */
-
-let pointerStartX = 0;
-let pointerStartY = 0;
-
-function getCanvasCoordinates(e) {
-    const rect = canvas.getBoundingClientRect();
-
-    return {
-        x: (e.clientX - rect.left) * (canvas.width / rect.width),
-        y: (e.clientY - rect.top) * (canvas.height / rect.height)
-    };
-}
-
-canvas.style.touchAction = 'none';
-
-canvas.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-
-    canvas.setPointerCapture(e.pointerId);
-
-    const pos = getCanvasCoordinates(e);
-
-    pointerStartX = pos.x;
-    pointerStartY = pos.y;
-
-    if (!ship.active) {
-        if (Math.hypot(pos.x - earth.x, pos.y - earth.y) < 45) {
-            isAiming = true;
-
-            aimEndX = pos.x;
-            aimEndY = pos.y;
+        if (Math.hypot(x - target.x, y - target.y) < target.radius) {
+            break;
         }
     }
 
-    else if (ship.active && ship.fuel > 0) {
-        let angleToClick = Math.atan2(
-            pos.y - ship.y,
-            pos.x - ship.x
+    return path;
+}
+
+/* =========================================
+   12. LAUNCH
+========================================= */
+
+function launchShip() {
+
+    if (gameState !== "aiming") return;
+
+    let vx = -aimX;
+    let vy = -aimY;
+
+    const magnitude = Math.hypot(vx, vy);
+
+    if (magnitude < 0.5) return;
+
+    const scale = Math.min(1, MAX_AIM_POWER / magnitude);
+
+    vx *= scale;
+    vy *= scale;
+
+    ship.x = earth.x;
+    ship.y = earth.y;
+
+    ship.vx = vx;
+    ship.vy = vy;
+
+    ship.active = true;
+    ship.fuel = 1;
+
+    ship.trail = [{
+        x: ship.x,
+        y: ship.y
+    }];
+
+    attempts++;
+
+    gameState = "flight";
+
+    setStatus("flight");
+    updateInterface();
+
+    playSound(180);
+}
+
+/* =========================================
+   13. ENGINE BOOST
+========================================= */
+
+function activateBoost() {
+
+    if (gameState !== "flight" || ship.fuel <= 0) return;
+
+    const speed = Math.hypot(ship.vx, ship.vy);
+
+    if (speed < 0.001) return;
+
+    const nx = ship.vx / speed;
+    const ny = ship.vy / speed;
+
+    ship.vx += nx * BOOST_POWER;
+    ship.vy += ny * BOOST_POWER;
+
+    ship.fuel = 0;
+
+    setStatus("boost");
+    updateInterface();
+
+    playSound(450);
+}
+
+/* =========================================
+   14. FINISH MISSION
+========================================= */
+
+function finishMission(type, extra = "") {
+
+    if (gameState !== "flight") return;
+
+    ship.active = false;
+    gameState = type;
+
+    setStatus(type, extra);
+
+    if (type === "success") {
+
+        playSound(650);
+
+        if (currentLevel === MAX_LEVELS) {
+
+            gameState = "win";
+            setStatus("win");
+
+            showMessage(
+                translations[currentLang].winTitle,
+                translations[currentLang].winDescription,
+                () => loadLevel(1)
+            );
+
+            return;
+        }
+
+        showMessage(
+            translations[currentLang].success,
+            translations[currentLang].successDescription,
+            () => loadLevel(currentLevel + 1)
         );
 
-        ship.vx += Math.cos(angleToClick) * 1.5;
-        ship.vy += Math.sin(angleToClick) * 1.5;
-
-        ship.fuel--;
-
-        document.getElementById('fuel-text').innerText =
-            translations[currentLang].fuelEmpty;
-
-        playSound(300);
-    }
-});
-
-canvas.addEventListener('pointermove', (e) => {
-    if (!isAiming) return;
-
-    const pos = getCanvasCoordinates(e);
-
-    aimEndX = pos.x;
-    aimEndY = pos.y;
-});
-
-canvas.addEventListener('pointerup', (e) => {
-    if (isAiming) {
-        const pos = getCanvasCoordinates(e);
-
-        aimEndX = pos.x;
-        aimEndY = pos.y;
-
-        isAiming = false;
-
-        ship.x = earth.x;
-        ship.y = earth.y;
-
-        // ORIGINALNA FIZIKA
-        ship.vx = (earth.x - aimEndX) * 0.06;
-        ship.vy = (earth.y - aimEndY) * 0.06;
-
-        ship.active = true;
-        ship.fuel = 1;
-
-        ship.trailIndex = 0;
-        ship.trailX.fill(earth.x);
-        ship.trailY.fill(earth.y);
-
-        setStatus('flight');
-
-        document.getElementById('fuel-text').innerText =
-            translations[currentLang].fuelActive;
-
-        playSound(150);
+        nextBtn.disabled = false;
 
         return;
     }
 
-    const pos = getCanvasCoordinates(e);
+    playSound(type === "crash" ? 80 : 60);
 
-    const movement = Math.hypot(
-        pos.x - pointerStartX,
-        pos.y - pointerStartY
+    showMessage(
+        translations[currentLang].retryTitle,
+        translations[currentLang].retryDescription,
+        () => restartLevel()
     );
-
-    // Restart samo kada je sonda uništena ili izgubljena.
-    if (
-        !ship.active &&
-        movement < 8 &&
-        ['crash', 'asteroidCrash', 'lost'].includes(lastStatusType)
-    ) {
-        loadLevel(currentLevel);
-    }
-});
-
-canvas.addEventListener('pointercancel', () => {
-    isAiming = false;
-});
-
-/* =========================
-   UPDATE GAME
-========================= */
-
-function update() {
-    updatePlanetsPositions();
-
-    if (ship.active) {
-        let dx = sun.x - ship.x;
-        let dy = sun.y - ship.y;
-
-        let distSq = dx * dx + dy * dy;
-        let dist = Math.sqrt(distSq);
-
-        let f = (G * sun.mass * ship.mass) / (distSq + 500) * dt;
-
-        ship.vx += (dx / dist) * f;
-        ship.vy += (dy / dist) * f;
-
-        for (let i = 0; i < planets.length; i++) {
-            let p = planets[i];
-
-            let pdx = p.x - ship.x;
-            let pdy = p.y - ship.y;
-
-            let pDistSq = pdx * pdx + pdy * pdy;
-            let pDist = Math.sqrt(pDistSq);
-
-            if (pDist < p.radius + ship.radius) {
-                setStatus('crash', p.nameKey);
-                playSound(80);
-                ship.active = false;
-            }
-
-            let pf = (G * p.mass * ship.mass) / (pDistSq + 100) * dt;
-
-            ship.vx += (pdx / pDist) * pf;
-            ship.vy += (pdy / pDist) * pf;
-        }
-
-        ship.x += ship.vx * dt;
-        ship.y += ship.vy * dt;
-
-        ship.trailX[ship.trailIndex] = ship.x;
-        ship.trailY[ship.trailIndex] = ship.y;
-
-        ship.trailIndex =
-            (ship.trailIndex + 1) % ship.trailLen;
-
-        frameCounter++;
-
-        if (frameCounter % 20 === 0) {
-            let speedVal =
-                (Math.hypot(ship.vx, ship.vy) * 2.0).toFixed(1);
-
-            document.getElementById('speed-text').innerText =
-                `${translations[currentLang].speed}: ${speedVal} km/s`;
-        }
-
-        let distFromSun = Math.hypot(
-            ship.x - sun.x,
-            ship.y - sun.y
-        );
-
-        if (
-            distFromSun > asteroidBelt.min &&
-            distFromSun < asteroidBelt.max
-        ) {
-            if (asteroidBelt.lethal) {
-                setStatus('asteroidCrash');
-                playSound(60);
-
-                container.classList.add('screen-shake');
-
-                setTimeout(() => {
-                    container.classList.remove('screen-shake');
-                }, 150);
-
-                ship.active = false;
-            }
-        }
-
-        if (
-            Math.hypot(
-                ship.x - targetZone.x,
-                ship.y - targetZone.y
-            ) < targetZone.radius
-        ) {
-            playSound(500);
-
-            if (currentLevel < totalLevels) {
-                setStatus('success', currentLevel + 1);
-
-                ship.active = false;
-
-                setTimeout(() => {
-                    loadLevel(currentLevel + 1);
-                }, 1500);
-            } else {
-                setStatus('win');
-                ship.active = false;
-            }
-        }
-
-        if (
-            ship.x < -50 ||
-            ship.x > canvas.width + 50 ||
-            ship.y < -50 ||
-            ship.y > canvas.height + 50
-        ) {
-            setStatus('lost');
-            ship.active = false;
-        }
-    }
 }
 
-/* =========================
-   DRAW GAME
-========================= */
+/* =========================================
+   15. MESSAGE WINDOW
+========================================= */
 
-function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+function showMessage(title, description, action) {
 
-    ctx.fillStyle = '#ffffff';
+    messageTitle.textContent = title;
+    messageDescription.textContent = description;
 
-    for (let i = 0; i < stars.length; i++) {
-        ctx.fillRect(stars[i].x, stars[i].y, 1.5, 1.5);
+    messageAction = action;
+
+    messageBtn.textContent =
+        gameState === "success" || gameState === "win"
+            ? translations[currentLang].continue
+            : translations[currentLang].retry;
+
+    messageBox.hidden = false;
+}
+
+messageBtn.addEventListener("click", () => {
+
+    if (typeof messageAction !== "function") return;
+
+    const action = messageAction;
+
+    messageAction = null;
+    messageBox.hidden = true;
+
+    action();
+});
+
+/* =========================================
+   16. RESTART LEVEL
+========================================= */
+
+function restartLevel() {
+
+    const previousAttempts = attempts;
+
+    loadLevel(currentLevel);
+
+    attempts = previousAttempts + 1;
+
+    updateInterface();
+}
+
+/* =========================================
+   17. MAIN UPDATE
+========================================= */
+
+function update() {
+
+    if (gameState !== "flight" || !ship.active) return;
+
+    const gravity = calculateGravity(
+        ship.x,
+        ship.y,
+        planets
+    );
+
+    ship.vx += gravity.ax * dt;
+    ship.vy += gravity.ay * dt;
+
+    ship.x += ship.vx * dt;
+    ship.y += ship.vy * dt;
+
+    ship.trail.push({
+        x: ship.x,
+        y: ship.y
+    });
+
+    if (ship.trail.length > 90) {
+        ship.trail.shift();
     }
 
-    if (!ship.active && !isAiming) {
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
-        ctx.lineWidth = 2;
+    const speed = Math.hypot(ship.vx, ship.vy);
 
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
+    speedText.textContent =
+        `${translations[currentLang].speed}: ${(speed * 2).toFixed(1)} km/s`;
 
-        for (let i = 0; i < optimalPath.length; i++) {
-            let pt = optimalPath[i];
+    const sunDistance = Math.hypot(
+        ship.x - sun.x,
+        ship.y - sun.y
+    );
 
-            if (i === 0) {
-                ctx.moveTo(pt.x, pt.y);
-            } else {
-                ctx.lineTo(pt.x, pt.y);
-            }
+    if (sunDistance < sun.radius + ship.radius) {
+        finishMission("crash", translations[currentLang].sun);
+        return;
+    }
+
+    for (const p of planets) {
+
+        const distance = Math.hypot(
+            ship.x - p.x,
+            ship.y - p.y
+        );
+
+        if (distance < p.radius + ship.radius) {
+
+            finishMission(
+                "crash",
+                translations[currentLang].planetNames[p.nameKey]
+            );
+
+            return;
         }
-
-        ctx.stroke();
-        ctx.setLineDash([]);
     }
 
-    ctx.fillStyle = 'rgba(0, 255, 100, 0.08)';
-    ctx.strokeStyle = '#00ff66';
-    ctx.lineWidth = 2;
+    if (
+        belt.lethal &&
+        sunDistance > belt.min &&
+        sunDistance < belt.max
+    ) {
+        finishMission("asteroid");
+        return;
+    }
+
+    const targetDistance = Math.hypot(
+        ship.x - target.x,
+        ship.y - target.y
+    );
+
+    if (targetDistance < target.radius) {
+        finishMission("success");
+        return;
+    }
+
+    if (
+        ship.x < -60 || ship.x > WIDTH + 60 ||
+        ship.y < -60 || ship.y > HEIGHT + 60
+    ) {
+        finishMission("lost");
+        return;
+    }
+
+    updateInterface();
+}
+
+/* =========================================
+   18. DRAW BACKGROUND
+========================================= */
+
+function drawBackground() {
+
+    const gradient = ctx.createRadialGradient(
+        WIDTH / 2,
+        HEIGHT / 2,
+        20,
+        WIDTH / 2,
+        HEIGHT / 2,
+        750
+    );
+
+    gradient.addColorStop(0, "#10172d");
+    gradient.addColorStop(1, "#02030a");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    for (const star of stars) {
+
+        ctx.globalAlpha = star.alpha;
+        ctx.fillStyle = "#ffffff";
+
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+/* =========================================
+   19. DRAW SUN
+========================================= */
+
+function drawSun() {
+
+    const glow = ctx.createRadialGradient(
+        sun.x, sun.y, 5,
+        sun.x, sun.y, 90
+    );
+
+    glow.addColorStop(0, "rgba(255,220,80,0.5)");
+    glow.addColorStop(1, "rgba(255,100,0,0)");
+
+    ctx.fillStyle = glow;
 
     ctx.beginPath();
-    ctx.arc(
-        targetZone.x,
-        targetZone.y,
-        targetZone.radius,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.arc(sun.x, sun.y, 90, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
 
-    ctx.fillStyle = '#00ff66';
-    ctx.font = '11px sans-serif';
-
-    ctx.fillText(
-        translations[currentLang].target,
-        targetZone.x - 20,
-        targetZone.y - targetZone.radius - 12
+    const gradient = ctx.createRadialGradient(
+        sun.x - 10,
+        sun.y - 12,
+        3,
+        sun.x,
+        sun.y,
+        sun.radius
     );
 
-    // SUN
-    ctx.fillStyle = sun.color;
+    gradient.addColorStop(0, "#fff5a0");
+    gradient.addColorStop(0.5, "#ffb000");
+    gradient.addColorStop(1, "#e44c00");
+
+    ctx.fillStyle = gradient;
+
     ctx.beginPath();
     ctx.arc(sun.x, sun.y, sun.radius, 0, Math.PI * 2);
     ctx.fill();
+}
 
-    // ASTEROID BELT
-    ctx.strokeStyle = asteroidBelt.lethal
-        ? 'rgba(255, 69, 0, 0.35)'
-        : 'rgba(130, 130, 160, 0.2)';
+/* =========================================
+   20. DRAW ASTEROID BELT
+========================================= */
 
-    ctx.lineWidth = 6;
+function drawBelt() {
+
+    if (!belt.max) return;
+
+    ctx.save();
+
+    ctx.strokeStyle = belt.lethal
+        ? "rgba(255,55,55,0.32)"
+        : "rgba(160,180,210,0.15)";
+
+    ctx.lineWidth = belt.max - belt.min;
+
     ctx.beginPath();
 
     ctx.arc(
         sun.x,
         sun.y,
-        (asteroidBelt.min + asteroidBelt.max) / 2,
+        (belt.min + belt.max) / 2,
         0,
         Math.PI * 2
     );
 
     ctx.stroke();
 
-    // PLANETS
-    for (let i = 0; i < planets.length; i++) {
-        let p = planets[i];
+    ctx.setLineDash([5, 10]);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.strokeStyle = belt.lethal
+        ? "rgba(255,80,80,0.65)"
+        : "rgba(180,190,220,0.3)";
+
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.arc(sun.x, sun.y, belt.min, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(sun.x, sun.y, belt.max, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+/* =========================================
+   21. DRAW PLANETS
+========================================= */
+
+function drawPlanets() {
+
+    for (const p of planets) {
+
+        ctx.strokeStyle = "rgba(255,255,255,0.07)";
         ctx.lineWidth = 1;
 
         ctx.beginPath();
         ctx.arc(sun.x, sun.y, p.distance, 0, Math.PI * 2);
         ctx.stroke();
 
+        const glow = ctx.createRadialGradient(
+            p.x, p.y, 2,
+            p.x, p.y, p.radius * 3
+        );
+
+        glow.addColorStop(0, p.color + "55");
+        glow.addColorStop(1, "transparent");
+
+        ctx.fillStyle = glow;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.fillStyle = p.color;
+
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#ddddff';
-        ctx.font = '10px sans-serif';
+        if (p.nameKey === "saturn") {
+
+            ctx.strokeStyle = "#d6c3a0";
+            ctx.lineWidth = 4;
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                p.x, p.y,
+                p.radius * 1.8,
+                p.radius * 0.55,
+                -0.3,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = "#e0e8ff";
+        ctx.font = "12px Arial";
 
         ctx.fillText(
-            translations[currentLang][p.nameKey],
+            translations[currentLang].planetNames[p.nameKey],
             p.x + p.radius + 5,
-            p.y + 3
+            p.y + 4
         );
     }
+}
 
-    // EARTH
-    ctx.fillStyle = '#1d63ed';
+/* =========================================
+   22. DRAW EARTH
+========================================= */
+
+function drawEarth() {
+
+    const gradient = ctx.createRadialGradient(
+        earth.x - 3,
+        earth.y - 3,
+        1,
+        earth.x,
+        earth.y,
+        earth.radius
+    );
+
+    gradient.addColorStop(0, "#8be9ff");
+    gradient.addColorStop(0.6, "#2476ee");
+    gradient.addColorStop(1, "#10245e");
+
+    ctx.fillStyle = gradient;
+
     ctx.beginPath();
-    ctx.arc(earth.x, earth.y, 9, 0, Math.PI * 2);
+    ctx.arc(earth.x, earth.y, earth.radius, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "12px Arial";
 
     ctx.fillText(
         translations[currentLang].earth,
-        earth.x - 20,
-        earth.y + 22
+        earth.x - 25,
+        earth.y + 25
+    );
+}
+
+/* =========================================
+   23. DRAW TARGET
+========================================= */
+
+function drawTarget() {
+
+    const pulse = 1 + Math.sin(Date.now() / 250) * 0.08;
+
+    ctx.save();
+
+    ctx.translate(target.x, target.y);
+    ctx.scale(pulse, pulse);
+
+    ctx.strokeStyle = "#00ff88";
+    ctx.lineWidth = 2;
+
+    ctx.fillStyle = "rgba(0,255,120,0.08)";
+
+    ctx.beginPath();
+    ctx.arc(0, 0, target.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(0,255,120,0.5)";
+
+    ctx.beginPath();
+    ctx.arc(0, 0, target.radius * 0.65, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-target.radius - 10, 0);
+    ctx.lineTo(target.radius + 10, 0);
+    ctx.moveTo(0, -target.radius - 10);
+    ctx.lineTo(0, target.radius + 10);
+    ctx.stroke();
+
+    ctx.fillStyle = "#00ff88";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        translations[currentLang].target,
+        0,
+        -target.radius - 16
     );
 
-    // AIMING
+    ctx.restore();
+}
+
+/* =========================================
+   24. DRAW PREDICTION
+========================================= */
+
+function drawPrediction() {
+
+    if (gameState !== "aiming" || isAiming) return;
+
+    const magnitude = Math.hypot(aimX, aimY);
+
+    if (magnitude < 0.3) return;
+
+    const scale = Math.min(1, MAX_AIM_POWER / magnitude);
+
+    const path = calculateTrajectory(
+        -aimX * scale,
+        -aimY * scale
+    );
+
+    if (path.length < 2) return;
+
+    ctx.save();
+
+    ctx.strokeStyle = "rgba(0,243,255,0.65)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 7]);
+
+    ctx.beginPath();
+
+    path.forEach((point, index) => {
+
+        if (index === 0) {
+            ctx.moveTo(point.x, point.y);
+        } else {
+            ctx.lineTo(point.x, point.y);
+        }
+    });
+
+    ctx.stroke();
+    ctx.restore();
+}
+
+/* =========================================
+   25. DRAW AIMING
+========================================= */
+
+function drawAiming() {
+
+    if (gameState !== "aiming") return;
+
+    let endX = earth.x - aimX * 28;
+    let endY = earth.y - aimY * 28;
+
     if (isAiming) {
-        ctx.strokeStyle = '#00f3ff';
-        ctx.lineWidth = 3;
+        endX = earth.x + aimX;
+        endY = earth.y + aimY;
+    }
+
+    ctx.save();
+
+    ctx.strokeStyle = "#00f3ff";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(earth.x, earth.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#00f3ff";
+
+    ctx.beginPath();
+    ctx.arc(endX, endY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* =========================================
+   26. DRAW SHIP TRAIL
+========================================= */
+
+function drawTrail() {
+
+    if (ship.trail.length < 2) return;
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.strokeStyle = "#00eaff";
+    ctx.lineWidth = 2;
+
+    ship.trail.forEach((point, index) => {
+
+        if (index === 0) {
+            ctx.moveTo(point.x, point.y);
+        } else {
+            ctx.lineTo(point.x, point.y);
+        }
+    });
+
+    ctx.stroke();
+    ctx.restore();
+}
+
+/* =========================================
+   27. DRAW SHIP
+========================================= */
+
+function drawShip() {
+
+    ctx.save();
+
+    ctx.translate(ship.x, ship.y);
+
+    if (ship.active) {
+        ctx.rotate(Math.atan2(ship.vy, ship.vx));
+    }
+
+    if (ship.active && ship.fuel > 0) {
+
+        ctx.fillStyle = "#ff9d00";
 
         ctx.beginPath();
-
-        ctx.moveTo(earth.x, earth.y);
-
-        ctx.lineTo(
-            earth.x - (aimEndX - earth.x),
-            earth.y - (aimEndY - earth.y)
-        );
-
-        ctx.stroke();
-
-        ctx.fillStyle = '#00f3ff';
-        ctx.beginPath();
-        ctx.arc(aimEndX, aimEndY, 6, 0, Math.PI * 2);
+        ctx.moveTo(-5, 0);
+        ctx.lineTo(-17, -5);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-17, 5);
+        ctx.closePath();
         ctx.fill();
     }
 
-    // TRAIL
-    if (ship.active) {
-        ctx.strokeStyle = '#00f3ff';
-        ctx.lineWidth = 2;
-
-        ctx.beginPath();
-
-        for (let i = 0; i < ship.trailLen; i++) {
-            let idx = (ship.trailIndex + i) % ship.trailLen;
-
-            let tx = ship.trailX[idx];
-            let ty = ship.trailY[idx];
-
-            if (i === 0) {
-                ctx.moveTo(tx, ty);
-            } else {
-                ctx.lineTo(tx, ty);
-            }
-        }
-
-        ctx.stroke();
-    }
-
-    // SHIP
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = "#ffffff";
 
     ctx.beginPath();
-    ctx.arc(ship.x, ship.y, ship.radius, 0, Math.PI * 2);
+    ctx.moveTo(9, 0);
+    ctx.lineTo(-6, -5);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-6, 5);
+    ctx.closePath();
     ctx.fill();
+
+    ctx.restore();
 }
 
-/* =========================
-   GAME LOOP
-========================= */
+/* =========================================
+   28. DRAW COMPLETE GAME
+========================================= */
 
-function loop() {
-    update();
-    draw();
+function draw() {
 
-    requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    drawBackground();
+    drawPrediction();
+    drawTarget();
+    drawBelt();
+    drawSun();
+    drawPlanets();
+    drawEarth();
+    drawAiming();
+    drawTrail();
+    drawShip();
 }
 
-/* =========================
-   LANGUAGE SWITCH
-========================= */
+/* =========================================
+   29. CANVAS COORDINATES
+========================================= */
 
-langBtn.addEventListener('click', () => {
-    currentLang = currentLang === 'sr' ? 'en' : 'sr';
+function getCanvasCoordinates(event) {
 
-    langBtn.innerText =
-        translations[currentLang].langBtn;
+    const rect = canvas.getBoundingClientRect();
 
-    document.getElementById('controls-hint').innerText =
-        translations[currentLang].hint;
+    return {
+        x: (event.clientX - rect.left) * WIDTH / rect.width,
+        y: (event.clientY - rect.top) * HEIGHT / rect.height
+    };
+}
 
-    document.getElementById('level-text').innerText =
-        `${translations[currentLang].level}: ${currentLevel} / ${totalLevels}`;
+/* =========================================
+   30. MOUSE AND TOUCH CONTROLS
+========================================= */
 
-    if (ship.fuel > 0 && !ship.active) {
-        document.getElementById('fuel-text').innerText =
-            translations[currentLang].fuelActive;
-    } else if (ship.fuel <= 0) {
-        document.getElementById('fuel-text').innerText =
-            translations[currentLang].fuelEmpty;
+canvas.style.touchAction = "none";
+
+canvas.addEventListener("pointerdown", event => {
+
+    if (gameState === "aiming") {
+
+        const pos = getCanvasCoordinates(event);
+
+        if (
+            Math.hypot(
+                pos.x - earth.x,
+                pos.y - earth.y
+            ) < 55
+        ) {
+
+            isAiming = true;
+
+            canvas.setPointerCapture(event.pointerId);
+
+            aimX = pos.x - earth.x;
+            aimY = pos.y - earth.y;
+
+            draw();
+        }
     }
 
-    setStatus(lastStatusType, lastStatusParam);
+    if (gameState === "flight") {
+        activateBoost();
+    }
 });
 
-/* =========================
-   START GAME
-========================= */
+canvas.addEventListener("pointermove", event => {
 
-loadLevel(1);
-loop();
+    if (!isAiming) return;
+
+    const pos = getCanvasCoordinates(event);
+
+    aimX = pos.x - earth.x;
+    aimY = pos.y - earth.y;
+
+    const magnitude = Math.hypot(aimX, aimY);
+
+    if (magnitude > 150) {
+
+        aimX = aimX / magnitude * 150;
+        aimY = aimY / magnitude * 150;
+    }
+
+    draw();
+});
+
+canvas.addEventListener("pointerup", event => {
+
+    if (!isAiming) return;
+
+    const pos = getCanvasCoordinates(event);
+
+    aimX = pos.x - earth.x;
+    aimY = pos.y - earth.y;
+
+    isAiming = false;
+
+    launchShip();
+    draw();
+});
+
+canvas.addEventListener("pointercancel", () => {
+
+    isAiming = false;
+    draw();
+});
+
+/* =========================================
+   31. KEYBOARD CONTROLS
+========================================= */
+
+const keys = new Set();
+
+window.addEventListener("keydown", event => {
+
+    const key = event.key.toLowerCase();
+
+    if (
+        ["arrowup", "arrowdown", "arrowleft", "arrowright", " "]
+        .includes(key)
+    ) {
+        event.preventDefault();
+    }
+
+    if (keys.has(key)) return;
+
+    keys.add(key);
+
+    if (key === "enter") launchShip();
+
+    if (key === " " || key === "spacebar") {
+        activateBoost();
+    }
+
+    if (key === "r") restartLevel();
+
+    if (key === "n" && gameState === "success") {
+        loadLevel(currentLevel + 1);
+    }
+});
+
+window.addEventListener("keyup", event => {
+    keys.delete(event.key.toLowerCase());
+});
+
+function updateKeyboardAim() {
+
+    if (gameState !== "aiming") return;
+
+    const step = 0.12;
+
+    if (keys.has("arrowleft")) aimX -= step;
+    if (keys.has("arrowright")) aimX += step;
+    if (keys.has("arrowup")) aimY -= step;
+    if (keys.has("arrowdown")) aimY += step;
+
+    const magnitude = Math.hypot(aimX, aimY);
+
+    if (magnitude > 5.5) {
+        aimX = aimX / magnitude * 5.5;
+        aimY = aimY / magnitude * 5.5;
+    }
+}
+
+/* =========================================
+   32. GAME BUTTONS
+========================================= */
+
+restartBtn.addEventListener("click", restartLevel);
+
+nextBtn.addEventListener("click", () => {
+
+    if (currentLevel < MAX_LEVELS && gameState === "success") {
+        loadLevel(currentLevel + 1);
+    }
+});
+
+/* =========================================
+   33. AUDIO SYSTEM
+========================================= */
+
+let audioContext = null;
+
+function playSound(frequency = 300) {
+
+    try {
+
+        const AudioClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioClass) return;
+
+        if (!audioContext) {
+            audioContext = new AudioClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume().catch(() => {});
+        }
+
+        if (audioContext.state !== "running") return;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(
+            0.08,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + 0.2
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.2);
+
+    } catch (error) {
+        console.warn("Audio unavailable:", error);
+    }
+}
+
+/* =========================================
+   34. RESPONSIVE CANVAS
+========================================= */
+
+function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
+
+    const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    ctx.setTransform(
+        canvas.width / WIDTH,
+        0,
+        0,
+        canvas.height / HEIGHT,
+        0,
+        0
+    );
+
+    draw();
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+if ("ResizeObserver" in window) {
+
+    const observer = new ResizeObserver(() => {
+        resizeCanvas();
+    });
+
+    observer.observe(canvas);
+}
+
+/* =========================================
+   35. MAIN GAME LOOP
+========================================= */
+
+function loop(timestamp) {
+
+    if (lastFrameTime === null) {
+        lastFrameTime = timestamp;
+    }
+
+    const elapsed = Math.min(
+        timestamp - lastFrameTime,
+        50
+    );
+
+    lastFrameTime = timestamp;
+
+    dt = elapsed / 16.67;
+
+    // Planete se pomeraju u svakom frejmu.
+    updatePlanetsPositions(dt);
+
+    // Tastatura.
+    updateKeyboardAim();
+
+    // Fizika letelice.
+    update();
+
+    // Crtanje cele scene.
+    draw();
+
+    animationId = requestAnimationFrame(loop);
+}
+
+/* =========================================
+   36. INITIALIZATION
+========================================= */
+
+function initGame() {
+
+    currentLang = getSavedLanguage();
+
+    createStars();
+
+    loadLevel(1);
+
+    applyLanguage();
+
+    resizeCanvas();
+
+    canvas.focus({ preventScroll: true });
+
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+    }
+
+    lastFrameTime = null;
+
+    animationId = requestAnimationFrame(loop);
+
+    console.log(
+        "Gravitational Slingshot initialized successfully."
+    );
+}
+
+initGame();

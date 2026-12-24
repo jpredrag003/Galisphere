@@ -100,20 +100,37 @@ button.action-btn {
 }
 
 .btn-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 76px;
     min-height: 40px;
 
     padding: 6px 14px;
 
     border-radius: var(--radius);
 
+    font-family: var(--font-title);
     font-size: 0.8rem;
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+
+    background: transparent;
+    color: var(--accent);
+
+    border: 1px solid var(--accent);
+
+    cursor: pointer;
+
+    transition: var(--transition);
 
     box-shadow:
         0 0 10px rgba(139, 233, 253, 0.2);
 }
 
-.btn-lang:hover,
-button.action-btn:hover {
+.btn-lang:hover {
     background: var(--accent);
     color: #020205;
 

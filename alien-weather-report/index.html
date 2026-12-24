@@ -5,40 +5,75 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d1c">
+
   <meta name="description" content="Alien Weather Report - intergalaktička vremenska prognoza za sve planete Sunčevog sistema.">
 
-  <title>Alien Weather Report</title>
+  <title>Alien Weather Report | Galisphere</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
+
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👽</text></svg>">
+
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("galisphere_lang");
+
+        const browser = navigator.language || "sr";
+
+        const lang =
+          saved === "en" || saved === "sr"
+            ? saved
+            : browser.toLowerCase().startsWith("en")
+              ? "en"
+              : "sr";
+
+        document.documentElement.lang = lang;
+        window.currentLang = lang;
+      } catch {
+        document.documentElement.lang = "sr";
+        window.currentLang = "sr";
+      }
+    })();
+  </script>
+
   <script src="script.js" defer></script>
 </head>
 
 <body>
-  <div class="stars" id="stars"></div>
+
+  <div class="stars" id="stars" aria-hidden="true"></div>
 
   <main class="container">
 
-  <header class="top-header">
+    <header class="top-header">
+
       <h1 class="main-title">
-          Alien Weather Report
+        Alien Weather Report
       </h1>
 
       <div class="header-controls">
-          <button
-              class="control-btn"
-              id="langToggle"
-              type="button"
-          >
-              🌐 EN
-          </button>
+
+        <button
+          class="control-btn"
+          id="langToggle"
+          type="button"
+          aria-label="Change language"
+        >
+          EN
+        </button>
+
       </div>
-  </header>
+
+    </header>
 
     <section class="planet-section">
+
       <div class="section-heading">
         <span class="status-dot"></span>
         <span id="planet-heading">IZABERI PLANETU</span>
@@ -47,55 +82,59 @@
 
       <div class="planet-list" id="planetList">
 
-        <button class="planet-button" type="button" data-planet="merkur">
+        <button class="planet-button" type="button" data-planet="merkur" aria-pressed="false">
           <span class="planet mercury"></span>
           <span>MERKUR</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="venera">
+        <button class="planet-button" type="button" data-planet="venera" aria-pressed="false">
           <span class="planet venus"></span>
           <span>VENERA</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="zemlja">
+        <button class="planet-button" type="button" data-planet="zemlja" aria-pressed="false">
           <span class="planet earth"></span>
           <span>ZEMLJA</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="mars">
+        <button class="planet-button" type="button" data-planet="mars" aria-pressed="false">
           <span class="planet mars"></span>
           <span>MARS</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="jupiter">
+        <button class="planet-button" type="button" data-planet="jupiter" aria-pressed="false">
           <span class="planet jupiter"></span>
           <span>JUPITER</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="saturn">
+        <button class="planet-button" type="button" data-planet="saturn" aria-pressed="false">
           <span class="planet saturn"></span>
           <span>SATURN</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="uran">
+        <button class="planet-button" type="button" data-planet="uran" aria-pressed="false">
           <span class="planet uranus"></span>
           <span>URAN</span>
         </button>
 
-        <button class="planet-button" type="button" data-planet="neptun">
+        <button class="planet-button" type="button" data-planet="neptun" aria-pressed="false">
           <span class="planet neptune"></span>
           <span>NEPTUN</span>
         </button>
 
       </div>
+
     </section>
 
     <section class="main-panel" id="mainPanel">
 
       <div class="welcome-view" id="welcomeView">
+
         <div class="alien-animation">👽</div>
 
-        <div class="welcome-tag">GALACTIC WEATHER STATION 001</div>
+        <div class="welcome-tag">
+          GALACTIC WEATHER STATION 001
+        </div>
 
         <h2 id="welcomeTitle">
           DOBRODOŠLI NA<br>
@@ -116,11 +155,13 @@
         <p class="welcome-footer" id="welcomeFooter">
           ↓ IZABERI PLANETU DA ZAPOČNEŠ MISIJU ↓
         </p>
+
       </div>
 
       <div class="weather-view" id="weatherView" hidden>
 
         <div class="weather-header">
+
           <div>
             <span class="planet-category" id="planetCategory">
               PLANETARY REPORT
@@ -130,6 +171,7 @@
           </div>
 
           <div class="temperature" id="temperature">--</div>
+
         </div>
 
         <div class="weather-stats">
@@ -161,6 +203,7 @@
         </div>
 
         <div class="report-box">
+
           <div class="report-header">
             <h3 id="reportTitle">📡 VESTI SA TERENA</h3>
             <span class="live-badge">LIVE</span>
@@ -168,26 +211,90 @@
 
           <p id="reportText">--</p>
 
-          <button class="report-refresh" id="refreshButton">
+          <button class="report-refresh" id="refreshButton" type="button">
             🎲 NOVA LUDA VEST
           </button>
+
         </div>
 
         <div class="audio-controls">
-          <button class="action-button speak-button" id="speakButton">
+
+          <button class="action-button speak-button" id="speakButton" type="button">
             🔊 POKRENI GLAS VODITELJA
           </button>
 
-          <button class="action-button stop-button" id="stopButton">
+          <button class="action-button stop-button" id="stopButton" type="button">
             ⏹ ZAUSTAVI
           </button>
+
         </div>
 
       </div>
 
     </section>
 
+    <!-- BACKGROUND MUSIC SETTINGS -->
+
+    <section class="background-audio-controls">
+
+      <div class="music-heading">
+        <span class="music-icon">🎵</span>
+        <span id="musicHeading">AUDIO SISTEM</span>
+      </div>
+
+      <button
+      class="action-button music-mute"
+      id="musicMute"
+      type="button"
+      aria-pressed="false"
+    >
+      🔇 UTIŠAJ MUZIKU
+    </button>
+
+        <button
+          class="action-button music-toggle"
+          id="musicToggle"
+          type="button"
+          aria-pressed="true"
+        >
+          🎵 MUZIKA: UKLJUČENA
+        </button>
+
+        <div class="volume-control">
+
+          <label for="musicVolume" id="musicVolumeLabel">
+            JAČINA MUZIKE
+          </label>
+
+          <input
+            type="range"
+            id="musicVolume"
+            min="0"
+            max="100"
+            value="25"
+            step="1"
+          >
+
+          <output id="musicVolumeValue" for="musicVolume">
+            25%
+          </output>
+
+        </div>
+
+      </div>
+
+      <p
+        id="audioStatus"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></p>
+
+    </section>
+
   </main>
+
+  <audio id="planetAudio" preload="auto" loop></audio>
 
 </body>
 </html>

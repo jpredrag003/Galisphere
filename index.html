@@ -1,132 +1,110 @@
+
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#05050a">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05050a">
 
-    <title>Galisphere | Space Systems, Simulations & AI</title>
+<title>Galisphere | Space Systems, Simulations & AI</title>
 
-    <!-- SEO -->
-    <meta name="description" content="Galisphere - Explore interactive space systems, astronomical simulations, gravitational mechanics and AI-powered experiences.">
-    <meta name="keywords" content="Galisphere, space systems, solar system, astronomy, space simulation, AI, gravitational slingshot">
-    <meta name="author" content="Space Command Labs">
-    <meta name="robots" content="index, follow">
+<meta name="description" content="Galisphere - Explore interactive space systems, astronomical simulations, gravitational mechanics and AI-powered experiences.">
+<meta name="keywords" content="Galisphere, space systems, solar system, astronomy, space simulation, AI">
+<meta name="author" content="Space Command Labs">
+<meta name="robots" content="index, follow">
 
-    <link rel="canonical" href="https://galisphere.space/">
+<link rel="canonical" href="https://galisphere.space/">
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Galisphere | Space Command Labs">
-    <meta property="og:description" content="Explore the universe through interactive simulations, space systems and AI experiences.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://galisphere.space/">
-    <meta property="og:image" content="https://galisphere.space/og-banner.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Galisphere | Space Command Labs">
+<meta property="og:description" content="Explore the universe through interactive simulations, space systems and AI experiences.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://galisphere.space/">
+<meta property="og:image" content="https://galisphere.space/og-banner.jpg">
+<meta property="og:locale" content="sr_RS">
 
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Galisphere | Space Command Labs">
-    <meta name="twitter:description" content="Space systems, simulations and AI experiences.">
-    <meta name="twitter:image" content="https://galisphere.space/og-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Galisphere | Space Command Labs">
+<meta name="twitter:description" content="Space systems, simulations and AI experiences.">
+<meta name="twitter:image" content="https://galisphere.space/og-banner.jpg">
 
-    <!-- Favicon -->
-    <link rel="icon" href="favicon.png" type="image/png">
+<link rel="icon" href="favicon.png" type="image/png">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
-    <!-- Language initialization -->
-    <script>
-        (() => {
-            try {
-                const saved = localStorage.getItem('galisphere_lang');
+<!-- LANGUAGE INITIALIZATION -->
+<script>
+(() => {
+    "use strict";
 
-                const browser = navigator.language || 'sr';
+    const STORAGE_KEY = "galisphere_lang";
 
-                const language =
-                    saved === 'en' || saved === 'sr'
-                        ? saved
-                        : browser.toLowerCase().startsWith('en')
-                            ? 'en'
-                            : 'sr';
+    let language = "sr";
 
-                document.documentElement.lang = language;
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
 
-                window.currentLang = language;
+        if (saved === "sr" || saved === "en") {
+            language = saved;
+        } else {
+            language = navigator.language?.toLowerCase().startsWith("en")
+                ? "en"
+                : "sr";
+        }
+    } catch (error) {
+        language = "sr";
+    }
 
-            } catch {
-                window.currentLang = 'sr';
-                document.documentElement.lang = 'sr';
-            }
-        })();
-    </script>
+    window.currentLang = language;
+    document.documentElement.lang = language;
+})();
+</script>
 
-    <!-- MathJax -->
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            },
-            startup: {
-                typeset: false
-            }
-        };
-    </script>
+<!-- MATHJAX -->
+<script>
+window.MathJax = {
+    tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    startup: {
+        typeset: false
+    }
+};
+</script>
 
-    <script
-        defer
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-    </script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
-    <style>
-
+<style>
 
 /* =========================================
-   MAIN PORTAL - DESIGN SYSTEM
+   GALISPHERE DESIGN SYSTEM
 ========================================= */
 
 :root {
     color-scheme: dark;
 
-    /* BACKGROUNDS */
     --bg-color: #05050a;
     --bg-secondary: #090d18;
     --panel-bg: rgba(12, 18, 35, 0.88);
 
-    /* NEON COLORS */
     --neon-cyan: #00f0ff;
     --neon-purple: #b000ff;
     --neon-pink: #ff0055;
 
-    /* TEXT */
     --text-main: #e0e6ed;
     --text-muted: #aab5c5;
 
-    /* BORDERS */
     --border-color: rgba(0, 240, 255, 0.35);
 
-    /* TYPOGRAPHY */
     --font-body: 'Share Tech Mono', monospace;
     --font-heading: 'Orbitron', sans-serif;
 
-    /* SPACING */
-    --space-xs: 4px;
-    --space-sm: 8px;
-    --space-md: 16px;
-    --space-lg: 24px;
-    --space-xl: 32px;
-
-    /* RADIUS */
     --radius-sm: 5px;
     --radius-md: 12px;
 
-    /* EFFECTS */
     --glow-cyan:
         0 0 10px rgba(0, 240, 255, 0.3),
         0 0 25px rgba(0, 240, 255, 0.15);
@@ -256,6 +234,13 @@ button:focus-visible {
 }
 
 .btn-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+
     padding: 10px 18px;
 
     background: rgba(0, 240, 255, 0.05);
@@ -277,6 +262,15 @@ button:focus-visible {
     color: #000;
     box-shadow: var(--glow-cyan);
 }
+
+.btn-lang:active {
+    transform: scale(0.96);
+}
+</style>
+</head>
+
+
+<style>
 
 /* =========================================
    HEADER
@@ -516,6 +510,7 @@ main.container {
 
     font-size: 0.95rem;
     line-height: 1.8;
+
     overflow-wrap: anywhere;
 }
 
@@ -789,456 +784,544 @@ footer p {
     }
 }
 
+</style>
 
-    </style>
-</head>
 
 <body>
 
-    <!-- Skip navigation -->
-    <a href="#main-content" class="skip-link" data-key="skip_link">
-        Preskoči na sadržaj
-    </a>
+<!-- SKIP NAVIGATION -->
 
-    <!-- Animated background -->
-    <div class="stars" aria-hidden="true"></div>
+<a href="#main-content" class="skip-link" data-key="skip_link">
+    Preskoči na sadržaj
+</a>
 
-    <!-- Language switcher -->
-    <div class="lang-switcher">
-        <button
-            id="langToggle"
-            class="btn-lang"
-            type="button"
-            aria-label="Promeni jezik sajta"
-            aria-live="polite">
-            ENGLISH
-        </button>
-    </div>
+<!-- BACKGROUND -->
 
-    <!-- Header -->
-    <header>
+<div class="stars" aria-hidden="true"></div>
 
-        <span class="header-label" data-key="header_label">
-            SPACE COMMAND LABS PRESENTS
-        </span>
+<!-- LANGUAGE SWITCHER -->
 
-        <h1>Galisphere</h1>
+<div class="lang-switcher">
 
-        <p data-key="header_desc">
-            Pregled svemirskih sistema, simulacija i AI modula.
-        </p>
+    <button
+        id="langToggle"
+        class="btn-lang"
+        type="button"
+        aria-label="Promeni jezik sajta">
 
-        <div class="header-line" aria-hidden="true"></div>
+        <span aria-hidden="true">🌐</span>
+        <span id="langButtonText">ENGLISH</span>
 
-    </header>
+    </button>
 
-    <!-- Main content -->
-    <main class="container" id="main-content">
+</div>
 
-        <!-- Project 1 -->
-        <article class="project-card">
+<!-- HEADER -->
 
-            <div class="card-logo" aria-hidden="true">
-                🌌
-            </div>
+<header>
 
-            <h2 class="project-title" data-key="card1_title">
-                3D Sunčev sistem
-            </h2>
+    <span class="header-label" data-key="header_label">
+        SPACE COMMAND LABS PREDSTAVLJA
+    </span>
 
-            <div class="project-desc" data-key="card1_desc">
-                Interaktivni 3D model Sunčevog sistema sa realnim efemeridama planeta.
-            </div>
+    <h1>Galisphere</h1>
 
-            <a
-                href="solar-system/index.html"
-                class="btn-sci"
-                data-key="btn_details">
-                DETALJNIJE
-            </a>
+    <p data-key="header_desc">
+        Pregled svemirskih sistema, simulacija i AI modula.
+    </p>
 
-        </article>
+    <div class="header-line" aria-hidden="true"></div>
 
+</header>
 
-        <!-- Project 2 -->
-        <article class="project-card">
+<!-- MAIN CONTENT -->
 
-            <div class="card-logo" aria-hidden="true">
-                🚀
-            </div>
+<main class="container" id="main-content">
 
-            <h2 class="project-title" data-key="card2_title">
-                Gravitaciona Praćka
-            </h2>
+    <!-- PROJECT 1 -->
 
-            <div class="project-desc" data-key="card2_desc">
-                Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila
-                ($F = G \frac{m_1 m_2}{r^2}$) u realnom vremenu.
-            </div>
+    <article class="project-card">
 
-            <a
-                href="gravitational-slingshot/index.html"
-                class="btn-sci"
-                data-key="btn_details">
-                DETALJNIJE
-            </a>
+        <div class="card-logo" aria-hidden="true">
+            🌌
+        </div>
 
-        </article>
+        <h2 class="project-title" data-key="card1_title">
+            Sunčev sistem
+        </h2>
 
+        <div class="project-desc" data-key="card1_desc">
+            Interaktivna 2D Canvas simulacija Sunčevog sistema sa prikazom planeta, njihovih relativnih orbita i kontrolom brzine simulacije.
+        </div>
 
-        <!-- Project 3 -->
-        <article class="project-card">
+        <a
+            href="solar-system/index.html"
+            class="btn-sci"
+            data-key="btn_details">
+            DETALJNIJE
+        </a>
 
-            <div class="card-logo" aria-hidden="true">
-                👽
-            </div>
+    </article>
 
-            <h2 class="project-title" data-key="card3_title">
-                Alien Weather Report
-            </h2>
+    <!-- PROJECT 2 -->
 
-            <div class="project-desc" data-key="card3_desc">
-                Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.
-            </div>
+    <article class="project-card">
 
-            <a
-                href="alien-weather-report/index.html"
-                class="btn-sci"
-                data-key="btn_details">
-                DETALJNIJE
-            </a>
+        <div class="card-logo" aria-hidden="true">
+            🚀
+        </div>
 
-        </article>
+        <h2 class="project-title" data-key="card2_title">
+            Gravitaciona Praćka
+        </h2>
 
+        <div class="project-desc" data-key="card2_desc">
+            Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila u realnom vremenu i navigacijom kroz asteroide.
+        </div>
 
-        <!-- Project 4 -->
-        <article class="project-card">
+        <a
+            href="gravitational-slingshot/index.html"
+            class="btn-sci"
+            data-key="btn_details">
+            DETALJNIJE
+        </a>
 
-            <div class="card-logo" aria-hidden="true">
-                🎵
-            </div>
+    </article>
 
-            <h2 class="project-title" data-key="card4_title">
-                Symphony of the Spheres
-            </h2>
+    <!-- PROJECT 3 -->
 
-            <div class="project-desc" data-key="card4_desc">
-                Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.
-            </div>
+    <article class="project-card">
 
-            <a
-                href="planet-symphony/index.html"
-                class="btn-sci"
-                data-key="btn_details">
-                DETALJNIJE
-            </a>
+        <div class="card-logo" aria-hidden="true">
+            👽
+        </div>
 
-        </article>
+        <h2 class="project-title" data-key="card3_title">
+            Alien Weather Report
+        </h2>
 
-    </main>
+        <div class="project-desc" data-key="card3_desc">
+            Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.
+        </div>
 
-    <!-- Footer -->
-    <footer>
+        <a
+            href="alien-weather-report/index.html"
+            class="btn-sci"
+            data-key="btn_details">
+            DETALJNIJE
+        </a>
 
-        <span class="footer-brand">
-            SPACE COMMAND LABS
-        </span>
+    </article>
 
-        <p data-key="footer_text">
-            © 2026 SPACE COMMAND LABS. Sva prava zadržana.
-        </p>
+    <!-- PROJECT 4 -->
 
-    </footer>
+    <article class="project-card">
 
-    <script>
+        <div class="card-logo" aria-hidden="true">
+            🎵
+        </div>
 
-        /* =================================
-           1. TRANSLATIONS
-        ================================= */
+        <h2 class="project-title" data-key="card4_title">
+            Symphony of the Spheres
+        </h2>
 
-        const translations = {
+        <div class="project-desc" data-key="card4_desc">
+            Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.
+        </div>
 
-            sr: {
+        <a
+            href="planet-symphony/index.html"
+            class="btn-sci"
+            data-key="btn_details">
+            DETALJNIJE
+        </a>
 
-                langButton: "ENGLISH",
+    </article>
 
-                langLabel: "Promeni jezik sajta",
+</main>
 
-                skip_link: "Preskoči na sadržaj",
+<!-- FOOTER -->
 
-                header_label: "SPACE COMMAND LABS PREDSTAVLJA",
+<footer>
 
-                header_desc:
-                    "Pregled svemirskih sistema, simulacija i AI modula.",
+    <span class="footer-brand">
+        SPACE COMMAND LABS
+    </span>
 
-                card1_title:
-                    "3D Sunčev sistem",
+    <p data-key="footer_text">
+        © 2026 SPACE COMMAND LABS. Sva prava zadržana.
+    </p>
 
-                card1_desc:
-                    "Interaktivni 3D model Sunčevog sistema sa realnim efemeridama planeta i spektakularnim Time Warp režimom ubrzanja vremena.",
+</footer>
 
-                card2_title:
-                    "Gravitaciona Praćka",
 
-                card2_desc:
-                    "Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila ($F = G \\frac{m_1 m_2}{r^2}$) u realnom vremenu i navigacijom kroz asteroide.",
+<script>
 
-                card3_title:
-                    "Alien Weather Report",
+(() => {
 
-                card3_desc:
-                    "Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.",
+"use strict";
 
-                card4_title:
-                    "Symphony of the Spheres",
+const STORAGE_KEY = "galisphere_lang";
 
-                card4_desc:
-                    "Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.",
+/* =================================
+   TRANSLATIONS
+================================= */
 
-                btn_details:
-                    "DETALJNIJE",
+const translations = {
 
-                footer_text:
-                    "© 2026 SPACE COMMAND LABS. Sva prava zadržana."
+    sr: {
 
-            },
+        langButton: "ENGLISH",
 
+        langLabel: "Promeni jezik sajta",
 
-            en: {
+        skip_link: "Preskoči na sadržaj",
 
-                langButton: "SRPSKI",
+        header_label:
+            "SPACE COMMAND LABS PREDSTAVLJA",
 
-                langLabel: "Change website language",
+        header_desc:
+            "Pregled svemirskih sistema, simulacija i AI modula.",
 
-                skip_link: "Skip to content",
+        card1_title:
+            "Sunčev sistem",
 
-                header_label: "SPACE COMMAND LABS PRESENTS",
+        card1_desc:
+            "Interaktivna 2D Canvas simulacija Sunčevog sistema sa prikazom planeta, njihovih relativnih orbita i kontrolom brzine simulacije.",
 
-                header_desc:
-                    "Overview of space systems, simulations and AI modules.",
+        card2_title:
+            "Gravitaciona Praćka",
 
-                card1_title:
-                    "3D Solar System",
+        card2_desc:
+            "Mini-igrica lansiranja svemirske sonde sa kalkulacijom gravitacionih sila ($F = G \\frac{m_1 m_2}{r^2}$) u realnom vremenu i navigacijom kroz asteroide.",
 
-                card1_desc:
-                    "Interactive 3D model of the Solar System featuring realistic planetary ephemerides and a spectacular Time Warp mode for accelerated time.",
+        card3_title:
+            "Alien Weather Report",
 
-                card2_title:
-                    "Gravitational Slingshot",
+        card3_desc:
+            "Generator satiričnih vanzemaljskih vremenskih izveštaja sa usijanih i ledenih planeta Sunčevog sistema, uz glas robotskog voditelja.",
 
-                card2_desc:
-                    "A mini-game launching a space probe with real-time gravitational force calculations ($F = G \\frac{m_1 m_2}{r^2}$) and asteroid navigation.",
+        card4_title:
+            "Symphony of the Spheres",
 
-                card3_title:
-                    "Alien Weather Report",
+        card4_desc:
+            "Prevođenje astronomskih podataka u zvuk – svaka planeta svira svoju notu, dok Sunce pokreće ambijentalni techno/space-synth Remix mode.",
 
-                card3_desc:
-                    "A satirical alien weather report generator for scorching and freezing planets across the Solar System, accompanied by a robotic host.",
+        btn_details:
+            "DETALJNIJE",
 
-                card4_title:
-                    "Symphony of the Spheres",
+        footer_text:
+            "© 2026 SPACE COMMAND LABS. Sva prava zadržana."
 
-                card4_desc:
-                    "Translating astronomical data into sound – each planet plays its own note, while the Sun drives an ambient techno/space-synth Remix mode.",
+    },
 
-                btn_details:
-                    "EXPLORE",
+    en: {
 
-                footer_text:
-                    "© 2026 SPACE COMMAND LABS. All rights reserved."
+        langButton: "SRPSKI",
 
-            }
+        langLabel: "Change website language",
 
-        };
+        skip_link: "Skip to content",
 
+        header_label:
+            "SPACE COMMAND LABS PRESENTS",
 
-        /* =================================
-           2. DOM ELEMENTS
-        ================================= */
+        header_desc:
+            "Overview of space systems, simulations and AI modules.",
 
-        const langToggle =
-            document.getElementById("langToggle");
+        card1_title:
+            "Solar System",
 
-        let mathJaxReady = false;
+        card1_desc:
+            "Interactive 2D Canvas Solar System simulation featuring planets, their relative orbits and adjustable simulation speed.",
 
-        let mathJaxPending = false;
+        card2_title:
+            "Gravitational Slingshot",
 
+        card2_desc:
+            "A mini-game launching a space probe with real-time gravitational force calculations ($F = G \\frac{m_1 m_2}{r^2}$) and asteroid navigation.",
 
-        /* =================================
-           3. UPDATE CONTENT
-        ================================= */
+        card3_title:
+            "Alien Weather Report",
 
-        function updateContent() {
+        card3_desc:
+            "A satirical alien weather report generator for scorching and freezing planets across the Solar System, accompanied by a robotic host.",
 
-            const language =
-                window.currentLang === "en" ? "en" : "sr";
+        card4_title:
+            "Symphony of the Spheres",
 
-            const dictionary =
-                translations[language];
+        card4_desc:
+            "Translating astronomical data into sound – each planet plays its own note, while the Sun drives an ambient techno/space-synth Remix mode.",
 
-            document.documentElement.lang = language;
+        btn_details:
+            "EXPLORE",
 
-            document.querySelectorAll("[data-key]").forEach(element => {
+        footer_text:
+            "© 2026 SPACE COMMAND LABS. All rights reserved."
 
-                const key = element.dataset.key;
+    }
 
-                if (!Object.prototype.hasOwnProperty.call(dictionary, key)) {
-                    return;
-                }
+};
 
-                element.textContent = dictionary[key];
+/* =================================
+   DOM ELEMENTS
+================================= */
 
-            });
+const langToggle =
+    document.getElementById("langToggle");
 
+const langButtonText =
+    document.getElementById("langButtonText");
 
-            // Update language button
+let mathJaxReady = false;
 
-            langToggle.textContent = dictionary.langButton;
+let mathJaxPending = false;
 
-            langToggle.setAttribute(
-                "aria-label",
-                dictionary.langLabel
+/* =================================
+   GET LANGUAGE
+================================= */
+
+function getLanguage() {
+
+    if (
+        window.currentLang === "sr" ||
+        window.currentLang === "en"
+    ) {
+        return window.currentLang;
+    }
+
+    return "sr";
+}
+
+/* =================================
+   UPDATE CONTENT
+================================= */
+
+function updateContent() {
+
+    const language = getLanguage();
+
+    const dictionary = translations[language];
+
+    document.documentElement.lang = language;
+
+    document.querySelectorAll("[data-key]").forEach(element => {
+
+        const key = element.dataset.key;
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                dictionary,
+                key
+            )
+        ) {
+            return;
+        }
+
+        element.textContent = dictionary[key];
+
+    });
+
+    /* LANGUAGE BUTTON */
+
+    langButtonText.textContent =
+        dictionary.langButton;
+
+    langToggle.setAttribute(
+        "aria-label",
+        dictionary.langLabel
+    );
+
+    langToggle.setAttribute(
+        "aria-pressed",
+        language === "en" ? "true" : "false"
+    );
+
+    /* MATHJAX */
+
+    if (mathJaxReady && window.MathJax) {
+
+        refreshMathJax();
+
+    }
+
+}
+
+/* =================================
+   MATHJAX REFRESH
+================================= */
+
+async function refreshMathJax() {
+
+    if (
+        !window.MathJax ||
+        !mathJaxReady ||
+        mathJaxPending
+    ) {
+        return;
+    }
+
+    mathJaxPending = true;
+
+    try {
+
+        window.MathJax.typesetClear();
+
+        await window.MathJax.typesetPromise();
+
+    } catch (error) {
+
+        console.warn(
+            "MathJax rendering warning:",
+            error
+        );
+
+    } finally {
+
+        mathJaxPending = false;
+
+    }
+
+}
+
+/* =================================
+   SET LANGUAGE
+================================= */
+
+function setLanguage(language) {
+
+    if (
+        language !== "sr" &&
+        language !== "en"
+    ) {
+        return;
+    }
+
+    window.currentLang = language;
+
+    document.documentElement.lang = language;
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            language
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Language preference could not be saved:",
+            error
+        );
+
+    }
+
+    updateContent();
+
+}
+
+/* =================================
+   TOGGLE LANGUAGE
+================================= */
+
+function toggleLanguage() {
+
+    const nextLanguage =
+        getLanguage() === "sr" ? "en" : "sr";
+
+    setLanguage(nextLanguage);
+
+}
+
+/* =================================
+   CROSS-TAB SYNCHRONIZATION
+================================= */
+
+window.addEventListener("storage", event => {
+
+    if (event.key !== STORAGE_KEY) {
+        return;
+    }
+
+    if (
+        event.newValue === "sr" ||
+        event.newValue === "en"
+    ) {
+
+        window.currentLang = event.newValue;
+
+        updateContent();
+
+    }
+
+});
+
+/* =================================
+   SHARED LANGUAGE API
+================================= */
+
+window.GalisphereLanguage = {
+
+    get: getLanguage,
+
+    set: setLanguage,
+
+    toggle: toggleLanguage
+
+};
+
+/* =================================
+   EVENT LISTENERS
+================================= */
+
+langToggle.addEventListener(
+    "click",
+    toggleLanguage
+);
+
+/* =================================
+   INITIALIZATION
+================================= */
+
+updateContent();
+
+/* =================================
+   MATHJAX LOAD DETECTION
+================================= */
+
+window.addEventListener(
+    "load",
+    async () => {
+
+        if (!window.MathJax) {
+            return;
+        }
+
+        try {
+
+            await window.MathJax.startup.promise;
+
+            mathJaxReady = true;
+
+            await refreshMathJax();
+
+        } catch (error) {
+
+            console.warn(
+                "MathJax initialization failed:",
+                error
             );
 
-
-            // Refresh MathJax only when ready
-
-            if (mathJaxReady && window.MathJax) {
-
-                refreshMathJax();
-
-            }
-
         }
 
+    },
+    { once: true }
+);
 
-        /* =================================
-           4. MATHJAX REFRESH
-        ================================= */
+})();
 
-        async function refreshMathJax() {
-
-            if (!window.MathJax || !mathJaxReady) {
-                return;
-            }
-
-            if (mathJaxPending) {
-                return;
-            }
-
-            mathJaxPending = true;
-
-            try {
-
-                window.MathJax.typesetClear();
-
-                await window.MathJax.typesetPromise();
-
-            } catch (error) {
-
-                console.warn(
-                    "MathJax rendering warning:",
-                    error
-                );
-
-            } finally {
-
-                mathJaxPending = false;
-
-            }
-
-        }
-
-
-        /* =================================
-           5. LANGUAGE SWITCH
-        ================================= */
-
-        function toggleLanguage() {
-
-            window.currentLang =
-                window.currentLang === "sr" ? "en" : "sr";
-
-            try {
-
-                localStorage.setItem(
-                    "galisphere_lang",
-                    window.currentLang
-                );
-
-            } catch (error) {
-
-                console.warn(
-                    "Language preference could not be saved:",
-                    error
-                );
-
-            }
-
-            updateContent();
-
-        }
-
-
-        /* =================================
-           6. EVENT LISTENERS
-        ================================= */
-
-        langToggle.addEventListener(
-            "click",
-            toggleLanguage
-        );
-
-
-        /* =================================
-           7. INITIALIZATION
-        ================================= */
-
-        document.addEventListener(
-            "DOMContentLoaded",
-            () => {
-
-                updateContent();
-
-            },
-            { once: true }
-        );
-
-
-        /* =================================
-           8. MATHJAX LOAD DETECTION
-        ================================= */
-
-        window.addEventListener(
-            "load",
-            async () => {
-
-                if (window.MathJax) {
-
-                    try {
-
-                        await window.MathJax.startup.promise;
-
-                        mathJaxReady = true;
-
-                        await refreshMathJax();
-
-                    } catch (error) {
-
-                        console.warn(
-                            "MathJax initialization failed:",
-                            error
-                        );
-
-                    }
-
-                }
-
-            },
-            { once: true }
-        );
-
-    </script>
+</script>
 
 </body>
 </html>

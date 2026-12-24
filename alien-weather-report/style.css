@@ -1,98 +1,202 @@
 
+/* =====================================
+   ALIEN WEATHER REPORT
+   GALISPHERE DESIGN SYSTEM
+===================================== */
+
 :root {
+  color-scheme: dark;
+
   --bg: #080d1c;
-  --panel: rgba(15, 28, 55, 0.85);
-  --accent: #4da6ff;
-  --glow: rgba(77, 166, 255, 0.35);
-  --text: #dceaff;
-  --muted: #8295b8;
-  --font-main: 'Rajdhani', sans-serif;
-  --font-title: 'Orbitron', sans-serif;
+  --bg2: #101a32;
+  --panel: rgba(12, 22, 43, .88);
+  --accent: #38bdf8;
+  --panel-accent: rgba(20, 40, 70, .85);
+  --glow: rgba(56, 189, 248, .4);
+
+  --text: #f1f5f9;
+  --muted: #a8b7ca;
+  --border: rgba(56, 189, 248, .3);
+
+  --heading-font: 'Orbitron', sans-serif;
+  --body-font: 'Rajdhani', sans-serif;
+
+  --radius: 14px;
+  --transition: .25s ease;
 }
 
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-main);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 30px 18px;
   overflow-x: hidden;
+  background:
+    radial-gradient(circle at 50% 20%, #17294b, transparent 55%),
+    linear-gradient(145deg, #080d1c, #050713);
+  color: var(--text);
+  font-family: var(--body-font);
   transition: background .5s ease;
 }
 
-button {
+button,
+input {
   font: inherit;
 }
 
-button:focus-visible {
-  outline: 3px solid white;
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px dashed var(--accent);
   outline-offset: 4px;
 }
+
+/* =====================================
+   BACKGROUND
+===================================== */
 
 .stars {
   position: fixed;
   inset: 0;
-  pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .star {
   position: absolute;
-  width: 3px;
-  height: 3px;
-  background: white;
+  width: 2px;
+  height: 2px;
   border-radius: 50%;
-  animation: twinkle 3s infinite ease-in-out;
+  background: #fff;
+  box-shadow: 0 0 5px #fff;
+  animation: twinkle 3s infinite alternate;
 }
 
 @keyframes twinkle {
-  0%, 100% { opacity: .2; }
-  50% { opacity: 1; }
+  from {
+    opacity: .2;
+    transform: scale(.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.5);
+  }
 }
 
-.container {
-  width: 100%;
-  max-width: 850px;
-  position: relative;
-  z-index: 1;
+/* =====================================
+   PLANET BACKGROUNDS
+===================================== */
+
+.bg-merkur {
+  background:
+    radial-gradient(circle at 50% 20%, #454545, transparent 55%),
+    #080808;
 }
+
+.bg-venera {
+  background:
+    radial-gradient(circle at 50% 20%, #693d22, transparent 55%),
+    #160b08;
+}
+
+.bg-zemlja {
+  background:
+    radial-gradient(circle at 50% 20%, #164b78, transparent 55%),
+    #071323;
+}
+
+.bg-mars {
+  background:
+    radial-gradient(circle at 50% 20%, #71312c, transparent 55%),
+    #160807;
+}
+
+.bg-jupiter {
+  background:
+    radial-gradient(circle at 50% 20%, #59412c, transparent 55%),
+    #100d0b;
+}
+
+.bg-saturn {
+  background:
+    radial-gradient(circle at 50% 20%, #654329, transparent 55%),
+    #130d08;
+}
+
+.bg-uran {
+  background:
+    radial-gradient(circle at 50% 20%, #155b62, transparent 55%),
+    #071315;
+}
+
+.bg-neptun {
+  background:
+    radial-gradient(circle at 50% 20%, #163c83, transparent 55%),
+    #070d22;
+}
+
+/* =====================================
+   MAIN CONTAINER
+===================================== */
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 25px 0 45px;
+}
+
+/* =====================================
+   HEADER
+===================================== */
 
 .top-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
-  gap: 15px;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 0 30px;
+  border-bottom: 1px solid var(--border);
 }
 
+.main-title {
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px var(--glow);
+}
 
 .header-controls {
   display: flex;
-  justify-content: flex-end;
   gap: 10px;
-  width: 100%;
 }
 
 .control-btn {
+  min-width: 75px;
+  padding: 10px 16px;
   border: 1px solid var(--accent);
-  background: var(--panel);
-  color: var(--text);
-  padding: 10px 14px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-family: var(--font-title);
-  font-size: 10px;
-  transition: .3s;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, .08);
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  transition: var(--transition);
 }
 
 .control-btn:hover {
@@ -101,187 +205,203 @@ button:focus-visible {
   box-shadow: 0 0 15px var(--glow);
 }
 
+/* =====================================
+   PLANET SECTION
+===================================== */
+
 .planet-section {
-  border: 1px solid var(--accent);
+  margin: 30px 0;
+  padding: 22px;
   background: var(--panel);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 22px;
-  box-shadow: 0 0 25px var(--glow);
-  transition: .4s;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
 }
 
 .section-heading {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-family: var(--font-title);
-  font-size: 11px;
-  margin-bottom: 23px;
+  gap: 10px;
+  margin-bottom: 22px;
+  font-family: var(--heading-font);
+  font-size: .85rem;
+  letter-spacing: 1px;
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
-  background: #4ade80;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
   border-radius: 50%;
-  box-shadow: 0 0 10px #4ade80;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
 }
 
 .live-label {
   margin-left: auto;
-  color: #4ade80;
-  font-size: 9px;
+  color: #22c55e;
+  font-size: .7rem;
 }
 
 .planet-list {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 
 .planet-button {
-  border: none;
-  background: transparent;
-  color: var(--text);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  cursor: pointer;
-  font-family: var(--font-title);
-  font-size: 9px;
-  transition: .3s;
   min-width: 0;
+  padding: 15px 5px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .8rem;
+  transition: var(--transition);
 }
 
-.planet-button:hover {
-  transform: translateY(-5px);
-  color: white;
+.planet-button:hover,
+.planet-button.selected {
+  border-color: var(--accent);
+  background: rgba(56,189,248,.1);
+  color: #fff;
+  transform: translateY(-3px);
 }
 
 .planet-button.selected {
-  color: var(--accent);
+  box-shadow: 0 0 15px var(--glow);
 }
 
-.planet-button.selected .planet {
-  box-shadow: 0 0 20px var(--accent);
-  transform: scale(1.15);
-}
+/* =====================================
+   PLANET GRAPHICS
+===================================== */
 
 .planet {
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
   position: relative;
   display: block;
-  animation: rotatePlanet 12s linear infinite;
-}
-
-@keyframes rotatePlanet {
-  from { filter: brightness(.85); }
-  50% { filter: brightness(1.3); }
-  to { filter: brightness(.85); }
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset -7px -6px 10px rgba(0,0,0,.4);
 }
 
 .mercury {
-  background: radial-gradient(circle at 35% 30%, #c4c4c4, #555 75%);
+  background: radial-gradient(circle at 30% 25%, #ddd, #777 70%);
 }
 
 .venus {
-  background: radial-gradient(circle at 30% 30%, #ffe0a3, #a75b20 75%);
+  background: radial-gradient(circle at 30% 25%, #ffe0a3, #bd7532);
 }
 
 .earth {
-  background: radial-gradient(circle at 35% 30%, #7dd3fc, #155eab 65%, #06244a);
+  background: radial-gradient(circle at 30% 25%, #7dd3fc, #2563eb 55%, #166534);
 }
 
 .mars {
-  background: radial-gradient(circle at 30% 30%, #ffb17c, #b54122 75%);
+  background: radial-gradient(circle at 30% 25%, #fecaca, #b91c1c);
 }
 
 .jupiter {
   background: repeating-linear-gradient(
     0deg,
-    #d8a77c 0 6px,
-    #7d4c30 7px 11px,
-    #e6c49c 12px 17px
+    #d9b38c 0 5px,
+    #8b6045 6px 10px,
+    #e8c9a4 11px 15px
   );
 }
 
 .saturn {
-  background: radial-gradient(circle at 30% 30%, #f3d29c, #92744b 80%);
+  background: radial-gradient(circle at 30% 25%, #fde68a, #a16207);
 }
 
 .saturn::after {
-    content: "";
-    position: absolute;
-
-    width: 165%;
-    height: 42%;
-
-    top: 29%;
-    left: -32%;
-
-    border: 3px solid #d9c29c;
-    border-radius: 50%;
-
-    transform: rotate(-20deg);
-    pointer-events: none;
+  content: "";
+  position: absolute;
+  width: 53px;
+  height: 15px;
+  left: -10px;
+  top: 10px;
+  border: 3px solid #c49a62;
+  border-radius: 50%;
+  transform: rotate(-25deg);
 }
 
 .uranus {
-  background: radial-gradient(circle at 30% 30%, #b6ffff, #268d9b);
+  background: radial-gradient(circle at 30% 25%, #b6ffff, #2c9caa);
 }
 
 .neptune {
-  background: radial-gradient(circle at 30% 30%, #9bbcff, #172fba 75%);
+  background: radial-gradient(circle at 30% 25%, #93c5fd, #1d4ed8);
 }
+
+/* =====================================
+   MAIN PANEL
+===================================== */
 
 .main-panel {
-  min-height: 460px;
-  padding: 35px;
+  min-height: 400px;
+  padding: 30px;
+  overflow: hidden;
   background: var(--panel);
-  border: 1px solid var(--accent);
-  border-radius: 20px;
-  box-shadow: 0 0 35px var(--glow),
-              inset 0 0 25px var(--glow);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: .5s;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 0 30px rgba(0,0,0,.2);
+  backdrop-filter: blur(12px);
 }
 
+[hidden] {
+  display: none !important;
+}
+
+/* =====================================
+   WELCOME SCREEN
+===================================== */
+
 .welcome-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
   text-align: center;
-  width: 100%;
 }
 
 .alien-animation {
-  font-size: 65px;
-  animation: float 3s ease-in-out infinite;
-  filter: drop-shadow(0 0 20px var(--accent));
-  margin-bottom: 15px;
+  margin-bottom: 20px;
+  font-size: 4.5rem;
+  animation: alienFloat 3s ease-in-out infinite;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+@keyframes alienFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+
+  50% {
+    transform: translateY(-12px) rotate(5deg);
+  }
 }
 
 .welcome-tag {
-  color: var(--accent);
-  font-family: var(--font-title);
-  font-size: 10px;
-  letter-spacing: 3px;
   margin-bottom: 20px;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: .75rem;
+  letter-spacing: 3px;
 }
 
 .welcome-view h2 {
-  font-family: var(--font-title);
-  font-size: clamp(20px, 4vw, 30px);
-  line-height: 1.5;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
+  font-family: var(--heading-font);
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  line-height: 1.6;
 }
 
 .welcome-view h2 span {
@@ -289,166 +409,173 @@ button:focus-visible {
   text-shadow: 0 0 15px var(--glow);
 }
 
-.welcome-view p {
-  font-size: 17px;
-  color: #b7c9e8;
-  max-width: 520px;
-  margin: auto;
+.welcome-view > p {
+  max-width: 550px;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1.7;
 }
 
 .scan-animation {
   display: flex;
-  justify-content: center;
   gap: 7px;
-  margin: 30px 0;
+  margin: 25px 0;
 }
 
 .scan-animation span {
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  background: var(--accent);
   animation: scan 1s infinite alternate;
 }
 
 .scan-animation span:nth-child(2) {
-  animation-delay: .3s;
+  animation-delay: .2s;
 }
 
 .scan-animation span:nth-child(3) {
-  animation-delay: .6s;
+  animation-delay: .4s;
 }
 
 @keyframes scan {
-  to { opacity: .2; transform: scale(.5); }
+  to {
+    opacity: .2;
+    transform: translateY(-7px);
+  }
 }
 
-.welcome-footer {
-  font-family: var(--font-title);
-  font-size: 12px;
+.welcome-view .welcome-footer {
   color: var(--accent);
-  letter-spacing: 2px;
+  font-family: var(--heading-font);
+  font-size: .75rem;
+  letter-spacing: 1px;
 }
 
-.weather-view {
-  width: 100%;
-}
-
-.weather-view[hidden] {
-  display: none;
-}
+/* =====================================
+   WEATHER HEADER
+===================================== */
 
 .weather-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--accent);
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--border);
 }
 
 .planet-category {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: .75rem;
   letter-spacing: 2px;
 }
 
 .weather-header h2 {
-  font-family: var(--font-title);
-  font-size: clamp(17px, 3vw, 25px);
-  margin-top: 8px;
+  margin-top: 10px;
+  font-family: var(--heading-font);
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
 }
 
 .temperature {
-  font-family: var(--font-title);
-  font-size: clamp(17px, 3vw, 25px);
   color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  font-weight: 700;
   text-align: right;
 }
 
+/* =====================================
+   WEATHER STATS
+===================================== */
+
 .weather-stats {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 13px;
-  margin: 22px 0;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 25px 0;
 }
 
 .stat-card {
-  background: rgba(0, 0, 0, .28);
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-left: 3px solid var(--accent);
-  border-radius: 10px;
-  padding: 15px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
+  padding: 18px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .stat-icon {
-  font-size: 21px;
+  font-size: 1.4rem;
 }
 
 .stat-label {
   color: var(--muted);
-  font-size: 10px;
+  font-family: var(--heading-font);
+  font-size: .65rem;
   letter-spacing: 1px;
 }
 
 .stat-card strong {
-  font-size: 17px;
+  color: var(--accent);
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
+/* =====================================
+   REPORT
+===================================== */
+
 .report-box {
-  background: rgba(0, 0, 0, .3);
-  border: 1px dashed var(--accent);
-  padding: 20px;
+  padding: 22px;
+  background: rgba(0,0,0,.2);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  margin-bottom: 15px;
 }
 
 .report-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .report-header h3 {
-  font-family: var(--font-title);
-  font-size: 13px;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: .9rem;
 }
 
 .live-badge {
-  background: #dc2626;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 9px;
-  animation: pulse 1.5s infinite;
+  padding: 5px 10px;
+  border: 1px solid #22c55e;
+  border-radius: 5px;
+  color: #22c55e;
+  font-family: var(--heading-font);
+  font-size: .65rem;
 }
 
-@keyframes pulse {
-  50% { opacity: .45; }
-}
-
-.report-box p {
-  font-size: 17px;
-  line-height: 1.5;
-  min-height: 55px;
+#reportText {
+  min-height: 65px;
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1.7;
 }
 
 .report-refresh {
-  margin-top: 17px;
+  margin-top: 20px;
+  padding: 11px 18px;
   border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--text);
   border-radius: 7px;
-  padding: 10px 15px;
-  cursor: pointer;
-  transition: .3s;
+  background: rgba(56,189,248,.08);
+  color: var(--accent);
   font-weight: 700;
+  transition: var(--transition);
 }
 
 .report-refresh:hover {
@@ -456,83 +583,194 @@ button:focus-visible {
   color: #000;
 }
 
+/* =====================================
+   SPEECH CONTROLS
+===================================== */
+
 .audio-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+  margin-top: 20px;
 }
 
 .action-button {
-  flex: 1;
-  padding: 13px;
-  border-radius: 8px;
+  min-height: 43px;
+  padding: 11px 18px;
   border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-title);
-  font-size: 10px;
-  cursor: pointer;
-  transition: .3s;
+  border-radius: 7px;
+  background: rgba(56,189,248,.08);
+  color: var(--accent);
+  font-weight: 700;
+  transition: var(--transition);
 }
 
 .action-button:hover {
   background: var(--accent);
   color: #000;
+  box-shadow: 0 0 15px var(--glow);
 }
 
 .stop-button {
-  border-color: #fc8181;
-  color: #fc8181;
+  border-color: #f87171;
+  color: #f87171;
 }
 
 .stop-button:hover {
-  background: #fc8181;
+  background: #f87171;
   color: #000;
 }
 
-@media (max-width: 650px) {
-  body {
-    padding: 20px 12px;
-    align-items: flex-start;
+/* =====================================
+   BACKGROUND AUDIO CONTROLS
+===================================== */
+
+.background-audio-controls {
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+  padding: 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px);
+}
+
+.music-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: .85rem;
+  letter-spacing: 2px;
+}
+
+.music-icon {
+  font-size: 1.3rem;
+}
+
+.music-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.music-toggle[aria-pressed="false"] {
+  border-color: #f87171;
+  color: #f87171;
+  background: rgba(248,113,113,.08);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.volume-control label {
+  color: var(--muted);
+  font-family: var(--heading-font);
+  font-size: .7rem;
+}
+
+.volume-control input {
+  width: 150px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#musicVolumeValue {
+  min-width: 42px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#audioStatus {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid rgba(251,191,36,.4);
+  border-radius: 7px;
+  background: rgba(251,191,36,.08);
+  color: #fbbf24;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+#audioStatus[hidden] {
+  display: none;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 850px) {
+  .planet-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .weather-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 520px) {
+  .container {
+    width: calc(100% - 22px);
+    padding-top: 15px;
   }
 
   .top-header {
-    flex-wrap: wrap;
+    padding-bottom: 20px;
   }
 
-  .logo h1 {
-    font-size: 15px;
+  .main-title {
+    font-size: 1.05rem;
+    letter-spacing: 1px;
   }
-
-  .logo p {
-    font-size: 8px;
-  }
-
-.header-controls {
-  width: 100%;
-  justify-content: flex-end;
-}
-
-.control-btn {
-  flex: 0 0 auto;
-}
 
   .planet-section {
-    padding: 15px 10px;
+    padding: 15px;
+    margin: 20px 0;
   }
 
   .planet-list {
-    grid-template-columns: repeat(4, 1fr);
-    row-gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .planet-button {
+    padding: 12px 3px;
+    font-size: .7rem;
   }
 
   .planet {
-    width: 39px;
-    height: 39px;
+    width: 29px;
+    height: 29px;
+  }
+
+  .saturn::after {
+    width: 44px;
+    left: -8px;
+    top: 8px;
   }
 
   .main-panel {
-    padding: 23px 15px;
-    min-height: 450px;
+    min-height: 350px;
+    padding: 18px;
+  }
+
+  .weather-header {
+    align-items: flex-start;
   }
 
   .weather-stats {
@@ -540,21 +778,55 @@ button:focus-visible {
   }
 
   .stat-card {
-    padding: 11px;
+    padding: 13px;
   }
 
   .stat-card strong {
-    font-size: 14px;
+    font-size: .9rem;
+  }
+
+  .report-box {
+    padding: 16px;
+  }
+
+  #reportText {
+    font-size: 1.05rem;
   }
 
   .audio-controls {
     flex-direction: column;
   }
 
-  .action-button {
-    min-height: 43px;
+  .audio-controls button {
+    width: 100%;
+  }
+
+  .background-audio-controls {
+    padding: 16px;
+  }
+
+  .music-controls-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .volume-control {
+    justify-content: space-between;
+  }
+
+  .volume-control input {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .music-toggle {
+    width: 100%;
   }
 }
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -562,193 +834,7 @@ button:focus-visible {
   *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
 }
-
-
-/* =====================================
-   OPTIMIZED PLANET ATMOSPHERES
-===================================== */
-
-
-/* Zajednički sloj atmosfere */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .5s ease;
-  background-size: 100% 100%;
-}
-
-/* MERKUR */
-body.bg-merkur {
-  background-color: #302d2b;
-}
-
-body.bg-merkur::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 30%, #aaa39b 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 70%, #635e5a 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 50%, #393735, transparent 70%),
-    linear-gradient(130deg, #171719, #625b55, #171719);
-}
-
-/* VENERA */
-body.bg-venera {
-  background-color: #8a3c16;
-}
-
-body.bg-venera::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 20%, #ffcf83 0%, transparent 45%),
-    radial-gradient(ellipse at 80% 35%, #e58a37 0%, transparent 50%),
-    radial-gradient(ellipse at 40% 80%, #a74b20 0%, transparent 45%),
-    linear-gradient(135deg, #57200e, #d27a32, #63230e);
-}
-
-/* ZEMLJA */
-body.bg-zemlja {
-  background-color: #06305c;
-}
-
-body.bg-zemlja::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 25%, #bdeaff 0%, transparent 35%),
-    radial-gradient(ellipse at 75% 30%, #398ed0 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 80%, #d6f4ff 0%, transparent 30%),
-    linear-gradient(135deg, #03112f, #07518d, #020b20);
-}
-
-/* MARS */
-body.bg-mars {
-  background-color: #772c19;
-}
-
-body.bg-mars::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 30%, #ffb17c 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 25%, #bd5934 0%, transparent 45%),
-    radial-gradient(ellipse at 45% 80%, #8e321d 0%, transparent 45%),
-    linear-gradient(135deg, #35130d, #a64828, #29100b);
-}
-
-/* JUPITER */
-
-/* =====================================
-   JUPITER - MEKANA GASOVITA ATMOSFERA
-===================================== */
-
-body.bg-jupiter {
-  background-color: #78513b;
-}
-
-body.bg-jupiter::before {
-  opacity: 1;
-  background:
-    radial-gradient(
-      ellipse at 20% 25%,
-      rgba(255, 220, 180, .85) 0%,
-      rgba(210, 155, 110, .35) 30%,
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse at 75% 20%,
-      rgba(165, 100, 65, .8) 0%,
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 45% 55%,
-      rgba(235, 190, 145, .8) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse at 85% 80%,
-      rgba(125, 75, 48, .8) 0%,
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 15% 85%,
-      rgba(230, 175, 125, .65) 0%,
-      transparent 40%
-    ),
-    radial-gradient(
-      ellipse at 55% 15%,
-      rgba(190, 125, 85, .5) 0%,
-      transparent 45%
-    ),
-    linear-gradient(
-      135deg,
-      #493020,
-      #b88765,
-      #67432e,
-      #382318
-    );
-}
-
-
-/* SATURN */
-body.bg-saturn {
-  background-color: #8d7148;
-}
-
-body.bg-saturn::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 20%, #f6dfaa 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 70%, #c29b60 0%, transparent 45%),
-    radial-gradient(ellipse at 45% 45%, #80613b 0%, transparent 65%),
-    linear-gradient(135deg, #3c2b18, #c7a36c, #46321b);
-}
-
-/* URAN */
-body.bg-uran {
-  background-color: #176d7a;
-}
-
-body.bg-uran::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 20%, #c4ffff 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 70%, #54d0d4 0%, transparent 45%),
-    radial-gradient(ellipse at 40% 50%, #237d91 0%, transparent 65%),
-    linear-gradient(135deg, #092d3a, #4bb6c0, #09202d);
-}
-
-/* NEPTUN */
-body.bg-neptun {
-  background-color: #153b9a;
-}
-
-body.bg-neptun::before {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 20% 20%, #9bc5ff 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 70%, #315fdb 0%, transparent 45%),
-    radial-gradient(ellipse at 45% 40%, #193b9d 0%, transparent 65%),
-    linear-gradient(135deg, #050d32, #254db5, #050b25);
-}
-
-/* MOBILNI UREĐAJI */
-@media (max-width: 650px) {
-  body::before {
-    background-size: cover;
-    background-position: center;
-  }
-}
-
-/* ISKLJUČI ANIMACIJE ZA REDUCED MOTION */
-@media (prefers-reduced-motion: reduce) {
-  body,
-  body::before {
-    transition: none !important;
-  }
-}
-
